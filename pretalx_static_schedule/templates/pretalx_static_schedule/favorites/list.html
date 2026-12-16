@@ -4,16 +4,27 @@
         <h1 class="text-3xl font-bold text-heading">
             <i class="mr-2 bi bi-bookmark-fill" aria-hidden="true"></i>My Schedule
         </h1>
-        <button
-            class="flex gap-2 items-center py-2 px-4 text-sm font-medium text-red-600 bg-red-100 rounded-lg transition-colors cursor-pointer dark:text-rose-300 hover:bg-red-200 noscript:hidden print:hidden dark:bg-rose-950/60 dark:hover:bg-rose-900/60"
-            data-confirm-message="Are you sure you want to remove all saved events?"
-            data-remove-all-favorites
-            title="Remove all saved events"
-            type="button"
-            hidden
-        >
-            <i class="bi bi-trash" aria-hidden="true"></i>Remove all saved events
-        </button>
+        <div class="flex flex-wrap gap-2 print:hidden">
+            <button
+                class="flex gap-2 items-center py-2 px-4 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer noscript:hidden bg-brand hover:bg-brand-strong"
+                data-ical-download
+                title="Download iCal"
+                type="button"
+                hidden
+            >
+                <i class="bi bi-calendar-event" aria-hidden="true"></i>Download iCal
+            </button>
+            <button
+                class="flex gap-2 items-center py-2 px-4 text-sm font-medium text-red-600 bg-red-100 rounded-lg transition-colors cursor-pointer dark:text-rose-300 hover:bg-red-200 noscript:hidden dark:bg-rose-950/60 dark:hover:bg-rose-900/60"
+                data-confirm-message="Are you sure you want to remove all saved events?"
+                data-remove-all-favorites
+                title="Remove all saved events"
+                type="button"
+                hidden
+            >
+                <i class="bi bi-trash" aria-hidden="true"></i>Remove all saved events
+            </button>
+        </div>
     </div>
     <p class="mb-6 text-sm text-body">
         Your schedule is stored locally in this browser. You do not need an account. Saving an event is not a rating or
@@ -58,4 +69,5 @@
             </div>
         </section>
     {% endfor %}
+    {{ favorites_ical|json_script:"favorites-ical" }}
 {% endblock %}

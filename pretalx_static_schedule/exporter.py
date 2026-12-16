@@ -13,6 +13,8 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import override
 
 from pretalx.common.exporter import BaseExporter
+from pretalx.schedule.domain.ical import get_slots_ical
+from pretalx.schedule.interfaces.exporters import FavedICalExporter
 
 from .rendering import ScheduleRenderData, page_href
 
@@ -45,6 +47,21 @@ class StaticScheduleExporter(BaseExporter):
             for name, content in self.get_files().items():
                 archive.writestr(name, content)
         return self.filename, self.content_type, output.getvalue()
+
+    def _favorites_ical(self, schedule):
+        slots = list(schedule.scheduled_talks)
+        calendar = get_slots_ical(self.event, slots, prodid_suffix="faved").serialize()
+        header, *events = re.split(
+            r"(?m)(?=^BEGIN:VEVENT\r\n)", calendar.removesuffix("END:VCALENDAR\r\n")
+        )
+        return {
+            "filename": FavedICalExporter(self.event).filename,
+            "header": header,
+            "events": [
+                (slot.submission.code, entry)
+                for slot, entry in zip(slots, events, strict=True)
+            ],
+        }
 
     @override("en")
     def get_files(self):
@@ -118,6 +135,8 @@ class StaticScheduleExporter(BaseExporter):
             page_context = context | page | {"page": page}
             if page["kind"] == "speakers":
                 page_context["speakers"] = page["items"]
+            elif page["kind"] == "favorites":
+                page_context["favorites_ical"] = self._favorites_ical(schedule)
             name = page["filename"]
             files[name] = render_to_string(
                 f"pretalx_static_schedule/{page['template']}", page_context

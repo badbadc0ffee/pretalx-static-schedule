@@ -23,6 +23,9 @@
   const counts = document.querySelectorAll("[data-favorite-count]");
   const hubLink = document.querySelector("a[data-import-profile-favorites]");
   const removeAll = document.querySelector("button[data-remove-all-favorites]");
+  const calendarData = document.getElementById("favorites-ical");
+  const download = calendarData && document.querySelector("button[data-ical-download]");
+  const calendar = download && JSON.parse(calendarData.textContent);
 
   function render(favorites) {
     for (const button of buttons) {
@@ -50,6 +53,7 @@
     }
     if (empty) empty.hidden = hasSavedEvents;
     if (removeAll) removeAll.hidden = favorites.size === 0;
+    if (download) download.hidden = !calendar.events.some(([code]) => favorites.has(code));
     if (hubLink) {
       const url = new URL(hubLink.href);
       const selection = new URLSearchParams({
@@ -111,6 +115,26 @@
   });
   removeAll?.addEventListener("click", () => {
     if (window.confirm(removeAll.dataset.confirmMessage)) update({ clear: true });
+  });
+  download?.addEventListener("click", () => {
+    try {
+      const favorites = loadFavorites();
+      const events = calendar.events
+        .filter(([code]) => favorites.has(code))
+        .map(([, entry]) => entry);
+      if (!events.length) return;
+      const file = new Blob([calendar.header, ...events, "END:VCALENDAR\r\n"], {
+        type: "text/calendar;charset=utf-8",
+      });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = calendar.filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      showStatus("Could not download the calendar.");
+    }
   });
   update();
 })();
