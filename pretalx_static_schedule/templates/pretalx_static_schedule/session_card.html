@@ -1,0 +1,61 @@
+{% load static_schedule %}
+<div
+    class="overflow-hidden relative"
+    {% for name, value in session.attributes.items %} {{ name }}="{{ value }}"{% endfor %}
+    {% if page.kind == 'calendar' %}style="{{ session.grid_style }}"{% endif %}
+    {% if page.kind == 'favorites' %}hidden{% endif %}
+>
+    <div class="relative grid h-full overflow-hidden z-30 border transition-shadow hover:shadow-md grid-cols-[4.25rem_1fr] border-default bg-neutral-primary-soft rounded-sm shadow-xs event text-inherit track-hover {{ session.track_class }}">
+        {% include "pretalx_static_schedule/favorite_button.html" %}
+        <a class="contents hover:no-underline text-inherit" href="{{ session.url }}">
+            <div class="flex flex-col gap-0.5 py-2.5 px-2 text-sm tabular-nums leading-tight track-bg">
+                {% if page.kind == 'speaker' %}<div>Day {{ occurrence.day_index }}</div>{% endif %}
+                <div class="font-semibold">
+                    <time datetime="{{ occurrence.start|date:'c' }}">{{ occurrence.start|date:'H:i' }}</time>
+                </div>
+                <div class="opacity-85">
+                    <data value="{{ occurrence.duration_iso }}">{{ occurrence.duration_label }}</data>
+                </div>
+                {% if session.recording_forbidden %}<div
+                        class="mt-auto text-xl text-center"
+                        data-state="recording-forbidden"
+                    >
+                        <i class="bi bi-camera-video-off" aria-hidden="true"></i><span class="sr-only"
+                        >This session will not be recorded.</span>
+                    </div>{% endif %}
+            </div>
+            <div class="flex overflow-hidden flex-col gap-1 py-2.5 px-3 min-w-0">
+                <div class="flex-grow">
+                    <h{{ heading_level }}
+                        class="pr-6 font-semibold leading-snug break-words text-heading text-pretty"
+                        {% if session.language %}lang="{{ session.language }}"{% endif %}
+                    >{{ session.title }}</h{{ heading_level }}>
+                    {% if session.speakers %}
+                        {% if page.kind == 'speaker' %}<p class="mt-1 text-xs font-medium tracking-wide uppercase text-body-subtle">
+                                Other speakers of this event
+                            </p>{% endif %}
+                        <p class="mt-1 text-sm leading-snug text-body">
+                            {% for speaker in session.speakers %}{{ speaker.name }}{% if not forloop.last %},
+                                {% endif %}{% endfor %}
+                        </p>
+                    {% endif %}
+                    {% if page.kind == 'speaker' and session.abstract %}<div
+                            class="mt-2 text-sm text-body [&>ul]:list-disc [&>ul]:list-inside"
+                            data-field="abstract"
+                            {% if session.language %}lang="{{ session.language }}"{% endif %}
+                        >
+                            {{ session.abstract|schedule_text:heading_level }}
+                        </div>{% endif %}
+                </div>
+                <div class="flex flex-row flex-wrap gap-x-4 text-sm leading-snug footer">
+                    {% if session.track %}<span
+                            class="flex-grow font-medium track-fg"
+                        >{{ session.track.name }}</span>{% endif %}
+                    <span
+                        class="ml-auto fp-room text-body-subtle {% if page.kind == 'calendar' %}lg:hidden{% endif %}"
+                    >{{ occurrence.room_name }}</span>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>

@@ -1,13 +1,14 @@
 {% load static_schedule %}
 :root {
-    --color-primary: {{ event.visible_primary_color|css_color:"var(--color-pretalx)" }};
-    --color-text-on-primary: {{ event.visible_primary_color|css_text_color }};
-    --color-primary-text: color-mix(in srgb, var(--color-primary), black 55%);
-    --color-primary-text-dark: color-mix(in srgb, var(--color-primary), black 70%);
+    --color-primary: {{ event.visible_primary_color|css_color:"#3aa57c" }};
+    --color-text: #111827;
+    --color-white: #fff;
 }
 {% for track in tracks %}
 [data-track="{{ track.pk }}"] {
-    --track-color: {{ track.color|css_color }};
+    --track: {{ track.color|css_color }};
+    --track-color: var(--track);
+    --track-text-color: {{ track.color|css_text_color:event.visible_primary_color }};
 }
 {% endfor %}
 {% for tag in tags %}

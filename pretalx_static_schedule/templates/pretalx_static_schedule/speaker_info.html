@@ -1,10 +1,19 @@
 {% load static_schedule %}
+<div class="leading-relaxed text-body [&_p+p]:mt-3 [&_a]:underline" data-field="biography">
+    {% if speaker.biography %}{{ speaker.biography|schedule_text:heading_level }}{% else %}<p>
+            This speaker has not yet provided information about themselves.
+        </p>{% endif %}
+</div>
 {% local_asset speaker.image as image_url %}
-{% if image_url %}<a data-field="image" href="{{ image_url }}"><img
-            src="{{ image_url }}"
-            alt="{{ speaker.name }}"
-        ></a>{% endif %}
-{% if speaker.biography %}<div data-field="biography">
-        {{ speaker.biography|schedule_text:heading_level }}
-    </div>{% endif %}
-{% include "pretalx_static_schedule/answers.html" with answers=speaker.answers %}
+<div>
+    {% if image_url %}<a data-field="image" href="{{ image_url }}"><img
+                class="w-full rounded-md max-w-60"
+                src="{{ image_url }}"
+                alt="Avatar of {{ speaker.name }}"
+            ></a>{% else %}<img
+            class="w-full rounded-md max-w-60"
+            src="{{ page.asset_prefix }}assets/no-avatar.png"
+            alt="No avatar"
+        >{% endif %}
+</div>
+<div class="col-span-full">{% include "pretalx_static_schedule/answers.html" with answers=speaker.answers %}</div>

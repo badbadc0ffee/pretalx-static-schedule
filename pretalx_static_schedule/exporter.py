@@ -16,17 +16,6 @@ from pretalx.common.exporter import BaseExporter
 
 from .rendering import ScheduleRenderData
 
-FONT_FILES = (
-    "jersey-10-latin-ext-400-normal.woff2",
-    "jersey-10-latin-400-normal.woff2",
-    "jersey-10_License.txt",
-    "Hack-Regular.woff2",
-    "Hack-Bold.woff2",
-    "Hack-Italic.woff2",
-    "Hack-BoldItalic.woff2",
-    "Hack-License.txt",
-)
-
 
 class StaticScheduleExporter(BaseExporter):
     verbose_name = _("Static HTML (ZIP)")
@@ -64,7 +53,7 @@ class StaticScheduleExporter(BaseExporter):
         links = (
             {
                 self.event.urls.schedule: "index.html",
-                self.event.urls.schedule_nojs: "index.html",
+                self.event.urls.schedule_nojs: "events.html",
                 self.event.urls.speakers: "speakers/index.html",
             }
             | {
@@ -81,10 +70,7 @@ class StaticScheduleExporter(BaseExporter):
             "assets/schedule.css": Path(
                 finders.find("pretalx_static_schedule/schedule.css")
             ).read_bytes(),
-            "assets/variables.css": Path(
-                finders.find("common/css/_variables.css")
-            ).read_bytes()
-            + render_to_string(
+            "assets/variables.css": render_to_string(
                 "pretalx_static_schedule/event_variables.css",
                 {
                     "event": self.event,
@@ -97,9 +83,17 @@ class StaticScheduleExporter(BaseExporter):
                 },
             ).encode("utf-8"),
         }
-        for name in FONT_FILES:
-            files[f"assets/fonts/{name}"] = Path(
-                finders.find(f"pretalx_static_schedule/fonts/{name}")
+        for name in (
+            "bootstrap-icons.css",
+            "color-scheme.js",
+            "favorites.js",
+            "fonts/bootstrap-icons.woff2",
+            "no-avatar.png",
+            "favicon.png",
+            "vendor-LICENSE.txt",
+        ):
+            files[f"assets/{name}"] = Path(
+                finders.find(f"pretalx_static_schedule/{name}")
             ).read_bytes()
         files["assets/logo.svg"] = Path(
             finders.find("pretalx_static_schedule/logo.svg")

@@ -1,16 +1,45 @@
 <nav aria-label="Schedule">
+    <ul class="mt-1 space-y-1 font-medium">
+        {% for group in page.navigation %}
+            {% if group.kind == 'sessions' or group.kind == 'speakers' or group.kind == 'favorites' %}
+                {% for item in group.items %}
+                    <li
+                        {% if group.kind == 'favorites' %}
+                            class="pt-2 mt-2 border-t border-default"
+                            data-favorites-nav
+                            hidden
+                        {% endif %}
+                    >
+                        <a
+                            class="flex gap-3 items-center py-1.5 px-2 rounded-base hover:no-underline hover:bg-neutral-tertiary hover:text-heading {% if item.is_current %}bg-neutral-tertiary font-semibold text-heading{% else %}text-body{% endif %}"
+                            href="{{ page.asset_prefix }}{{ item.filename }}"
+                            {% if item.is_current %}aria-current="page"{% endif %}
+                        ><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i><span
+                                class="flex-1 whitespace-nowrap"
+                            >{{ item.label }}</span>{% if group.kind == 'favorites' %}<span
+                                    class="py-0.5 px-2 text-xs font-medium rounded-full border text-heading bg-neutral-secondary-medium border-default-strong"
+                                    data-favorite-count
+                                    aria-hidden="true"
+                                    hidden
+                                ></span>{% endif %}</a>
+                    </li>
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+    </ul>
     {% for group in page.navigation %}
-        {% if group.items %}
-            <ul data-group="{{ group.kind }}" aria-label="{{ group.label }}">
+        {% if group.kind == 'days' %}
+            <ul class="pt-2 mt-2 space-y-1 font-medium border-t border-default" data-group="days" aria-label="Days">
                 {% for item in group.items %}
                     <li>
                         <a
-                            {% for name, value in item.attributes.items %} {{ name }}="{{ value }}"{% endfor %}
-                            href="{{ page.asset_prefix }}{{ item.filename }}"
+                            class="flex gap-3 items-center py-1.5 px-2 hover:no-underline text-body rounded-base hover:bg-neutral-tertiary hover:text-heading"
+                            data-day="{{ item.date }}"
+                            href="{% if page.kind == 'calendar' or page.kind == 'sessions' %}#day-{{ item.index }}{% else %}{{ page.asset_prefix }}{{ item.filename }}{% endif %}"
                             {% if item.is_current %}aria-current="page"{% endif %}
-                        >{% if item.date %}<time
+                        ><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i><span><time
                                     datetime="{{ item.date }}"
-                                >{{ item.label }}</time>{% else %}{{ item.label }}{% endif %}</a>
+                                >{{ item.label }}</time></span></a>
                     </li>
                 {% endfor %}
             </ul>

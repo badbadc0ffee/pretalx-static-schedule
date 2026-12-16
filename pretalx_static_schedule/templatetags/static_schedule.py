@@ -79,6 +79,14 @@ def schedule_text(value, heading_level=1):
     return mark_safe(str(soup))  # noqa: S308 -- bleach removes active HTML and presentation attributes.
 
 
+@register.filter
+def card_text(value, heading_level=1):
+    soup = BeautifulSoup(schedule_text(value, heading_level), "html.parser")
+    for link in soup.find_all("a"):
+        link.unwrap()
+    return mark_safe(str(soup))  # noqa: S308 -- schedule_text sanitizes the content.
+
+
 @register.simple_tag(takes_context=True)
 def local_asset(context, file):
     if not file:

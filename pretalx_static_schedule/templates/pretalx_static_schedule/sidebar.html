@@ -1,0 +1,87 @@
+<aside
+    id="top-bar-sidebar{% if popover %}-popover{% endif %}"
+    class="{% if popover %}overflow-hidden fixed inset-0 p-0 m-0 w-full max-w-none h-full bg-transparent border-0 max-h-none z-999 backdrop:backdrop-blur-xs print:hidden{% else %}hidden fixed top-0 left-0 h-full sm:block z-999 w-66 print:hidden{% endif %}"
+    aria-label="Sidebar"
+    {% if popover %}popover{% endif %}
+>
+    <div class="{% if popover %}flex {% endif %}h-full">
+        <div class="{% if popover %}relative w-66 shrink-0 {% endif %}flex overflow-y-auto flex-col py-4 px-3 h-full text-sm bg-neutral-primary-soft border-e border-default">
+            {% if popover %}<button
+                    class="absolute top-2 right-2 p-2 leading-5 cursor-pointer focus:ring-2 focus:outline-none text-heading rounded-base hover:bg-neutral-tertiary focus:ring-default-strong"
+                    popovertarget="top-bar-sidebar-popover"
+                    popovertargetaction="hide"
+                    type="button"
+                >
+                    <span class="sr-only">Close sidebar</span><i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>{% endif %}
+            <a
+                class="flex flex-col items-center text-inherit"
+                data-field="event"
+                href="{{ page.asset_prefix }}index.html"
+            ><span class="fahrplan-logo"><img src="{{ page.asset_prefix }}assets/logo.svg" alt="40C3"></span></a>
+            {% include "pretalx_static_schedule/navigation.html" %}
+            <ul class="pt-2 mt-auto space-y-1 font-medium">
+                <li>
+                    <span
+                        class="flex gap-3 items-center py-1.5 px-2 text-body-subtle"
+                        title="Schedule version"
+                        data-field="schedule-version"
+                    ><i class="bi bi-tag" aria-hidden="true"></i><span class="flex-1 min-w-0"><span class="sr-only"
+                            >Schedule version:</span><span
+                                class="break-words"
+                            >{{ metadata.schedule_version }}</span></span></span>
+                </li>
+                <li>
+                    <span class="flex gap-3 items-center py-1.5 px-2 text-body-subtle" data-field="timezone"><i
+                            class="bi bi-clock"
+                            aria-hidden="true"
+                        ></i><span>{{ metadata.timezone }}</span></span>
+                </li>
+                <li>
+                    <button
+                        class="gap-3 items-center py-1.5 px-2 w-full cursor-pointer fp-scheme-switch text-body rounded-base hover:bg-neutral-tertiary hover:text-heading"
+                        type="button"
+                    >
+                        <span class="fp-scheme-option fp-scheme-option-auto">
+                            <i class="bi bi-circle-half" aria-hidden="true"></i>
+                            <span class="flex-1 text-left whitespace-nowrap">Theme: System</span>
+                            <span class="sr-only">Switch to the light theme.</span>
+                        </span>
+                        <span class="fp-scheme-option fp-scheme-option-light">
+                            <i class="bi bi-sun" aria-hidden="true"></i>
+                            <span class="flex-1 text-left whitespace-nowrap">Theme: Light</span>
+                            <span class="sr-only">Switch to the dark theme.</span>
+                        </span>
+                        <span class="fp-scheme-option fp-scheme-option-dark">
+                            <i class="bi bi-moon" aria-hidden="true"></i>
+                            <span class="flex-1 text-left whitespace-nowrap">Theme: Dark</span>
+                            <span class="sr-only">Use the system theme.</span>
+                        </span>
+                    </button>
+                </li>
+                <li>
+                    <a
+                        class="flex gap-3 items-center py-1.5 px-2 hover:no-underline text-body rounded-base hover:bg-neutral-tertiary hover:text-heading"
+                        rel="external"
+                        href="https://help.ccc.de/"
+                    ><i class="bi bi-question-circle" aria-hidden="true"></i>Help</a>
+                </li>
+                <li>
+                    <a
+                        class="flex gap-3 items-center py-1.5 px-2 hover:no-underline text-body rounded-base hover:bg-neutral-tertiary hover:text-heading"
+                        rel="external"
+                        href="https://legal.cccv.de"
+                    ><i class="bi bi-info-circle" aria-hidden="true"></i>Legal</a>
+                </li>
+            </ul>
+        </div>
+        {% if popover %}<button
+                class="flex-1 cursor-default"
+                popovertarget="top-bar-sidebar-popover"
+                popovertargetaction="hide"
+                type="button"
+                aria-label="Close sidebar"
+            >
+            </button>{% endif %}
+    </div>
+</aside>

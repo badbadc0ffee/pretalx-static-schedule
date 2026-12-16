@@ -1,1 +1,47 @@
-{% include "pretalx_static_schedule/speaker_article.html" %}
+{% load static_schedule %}
+{% local_asset speaker.image as image_url %}
+<a
+    class="flex z-30 flex-row gap-4 p-4 rounded-sm border transition-shadow hover:no-underline hover:shadow-md speaker bg-neutral-primary-soft border-default shadow-xs text-inherit hover:border-default-strong"
+    href="{{ speaker.url }}"
+    {% for name, value in speaker.attributes.items %} {{ name }}="{{ value }}"{% endfor %}
+>
+    <div class="flex-none">
+        <img
+            class="object-cover rounded-md size-16 bg-neutral-tertiary sm:size-24"
+            src="{% if image_url %}{{ image_url }}{% else %}{{ page.asset_prefix }}assets/no-avatar.png{% endif %}"
+            alt="Avatar of {{ speaker.name }}"
+            loading="lazy"
+            decoding="async"
+        >
+    </div>
+    <div class="flex flex-col flex-grow min-w-0">
+        <div class="flex-grow">
+            <h{{ heading_level }}
+                class="mb-1 text-lg font-semibold leading-snug text-heading"
+            >{{ speaker.name }}</h{{ heading_level }}>
+            <div
+                class="text-sm leading-relaxed text-body [&>ul]:list-disc [&>ul]:list-inside {% if page.kind == 'speakers' %}line-clamp-6 print:line-clamp-none{% endif %}"
+                data-field="biography"
+            >
+                {% if speaker.biography and speaker.biography != '-' and speaker.biography != '.' %}{{ speaker.biography|card_text:heading_level }}{% else %}This
+                    speaker has not provided a description.{% endif %}
+            </div>
+            {% if speaker.presentations %}
+                <p class="mt-3 text-xs font-medium tracking-wide uppercase text-body-subtle">
+                    {% if page.kind == 'session' %}Other events with this speaker{% else %}Events with this
+                        speaker{% endif %}
+                </p>
+                <ul class="mt-1 text-sm list-disc list-inside" data-rel="sessions" aria-label="Presentations">
+                    {% for session in speaker.presentations %}<li
+                            class="text-heading track-marker"
+                            {% for name, value in session.attributes.items %}
+                                {% if name != 'data-kind' %} {{ name }}="{{ value }}"{% endif %}
+                            {% endfor %}
+                        >
+                            {{ session.title }}
+                        </li>{% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+    </div>
+</a>

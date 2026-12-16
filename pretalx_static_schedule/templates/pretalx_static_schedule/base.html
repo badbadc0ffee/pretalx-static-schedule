@@ -1,48 +1,65 @@
-{% load static_schedule %}
-<!DOCTYPE html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}{{ page.title }} – {{ metadata.title }}{% endblock %}</title>
-        <link rel="stylesheet" href="{{ page.asset_prefix }}assets/variables.css">
-        <link rel="stylesheet" href="{{ page.asset_prefix }}assets/schedule.css">
-    </head>
-    <body>
-        <header>
+{% load static_schedule tz %}
+{% timezone metadata.timezone %}
+    <!DOCTYPE html>
+    <html lang="en">
+        <head>
+            <meta charset="utf-8">
+            <meta content="IE=edge" http-equiv="X-UA-Compatible">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>{% block title %}{{ page.title }} – {{ metadata.title }}{% endblock %}</title>
+            <script src="{{ page.asset_prefix }}assets/color-scheme.js"></script>
+            <script defer src="{{ page.asset_prefix }}assets/favorites.js"></script>
+            <link rel="stylesheet" href="{{ page.asset_prefix }}assets/schedule.css">
+            <link rel="stylesheet" href="{{ page.asset_prefix }}assets/bootstrap-icons.css">
+            <link rel="stylesheet" href="{{ page.asset_prefix }}assets/variables.css">
+            <link rel="icon" href="{{ page.asset_prefix }}assets/favicon.png" type="image/png">
+            {% if page.grid_css %}<style>
+                    {{ page.grid_css|safe }}
+                </style>{% endif %}
+            {% block head %}{% endblock %}
+        </head>
+        <body class="bg-page text-body">
             {% block header %}
-                {% local_asset metadata.banner as banner_url %}
-                {% if banner_url %}<img
-                        data-field="banner"
-                        src="{{ banner_url }}"
-                        alt="{{ metadata.title }}"
-                    >{% endif %}
-                <a data-field="event" href="{{ page.asset_prefix }}index.html"><img
-                        src="{{ page.asset_prefix }}assets/logo.svg"
-                        alt="40C3"
-                    ></a>
-                <dl>
-                    <div data-field="schedule-version">
-                        <dt aria-label="Schedule version"></dt>
-                        <dd>{{ metadata.schedule_version }}</dd>
+                <nav
+                    class="fixed top-0 w-full border-b sm:hidden print:hidden border-default bg-neutral-primary-soft z-800 start-0"
+                    aria-label="Mobile navigation"
+                >
+                    <div class="flex flex-wrap justify-between items-center p-2 mx-auto max-w-screen-xl">
+                        <button
+                            class="p-2 leading-5 border cursor-pointer sm:hidden focus:ring-2 focus:outline-none border-default box-border rounded-base text-heading hover:bg-neutral-tertiary focus:ring-default-strong"
+                            popovertarget="top-bar-sidebar-popover"
+                            type="button"
+                        >
+                            <span class="sr-only">Open sidebar</span>
+                            <i class="bi bi-list" aria-hidden="true"></i>
+                        </button>
+                        <a class="fahrplan-logo fahrplan-logo-small" href="{{ page.asset_prefix }}index.html"><img
+                                src="{{ page.asset_prefix }}assets/logo.svg"
+                                alt="40C3"
+                            ></a>
                     </div>
-                    <div data-field="timezone">
-                        <dt aria-label="Timezone"></dt>
-                        <dd>{{ metadata.timezone }}</dd>
-                    </div>
-                </dl>
+                </nav>
             {% endblock %}
-            {% block navigation %}{% include "pretalx_static_schedule/navigation.html" %}{% endblock %}
-        </header>
-        <main {% for name, value in page.attributes.items %} {{ name }}="{{ value }}"{% endfor %}>
-            {% block content %}{% endblock %}
-        </main>
-        <footer>
-            {% block footer %}
-                <a rel="external" href="https://events.ccc.de/congress/2026/">40th Chaos Communication Congress</a>
-                <a rel="external" href="https://legal.cccv.de/">Legal Notice / Privacy Policy</a>
-                <a rel="external" href="https://help.ccc.de/">Help</a>
+            {% block navigation %}
+                {% include "pretalx_static_schedule/sidebar.html" with popover=True %}
+                {% include "pretalx_static_schedule/sidebar.html" with popover=False %}
             {% endblock %}
-        </footer>
-    </body>
-</html>
+            <div class="print:ml-0 sm:ml-66">
+                <main
+                    class="{% if page.kind == 'calendar' %}flex px-4 pb-4 mt-14 sm:mt-0 print:p-0 print:m-0{% else %}container flex flex-col p-4 mx-auto mt-14 max-w-6xl rounded-md border sm:p-6 sm:mt-4 sm:mb-4 print:p-0 print:m-0 print:max-w-none print:border-0 print:shadow-none border-default bg-neutral-primary-soft shadow-xs{% endif %}"
+                    {% for name, value in page.attributes.items %} {{ name }}="{{ value }}"{% endfor %}
+                >
+                    <p class="p-4 mb-4 rounded-md border border-default" data-favorites-status role="status" hidden></p>
+                    {% local_asset metadata.banner as banner_url %}
+                    {% if banner_url %}<img
+                            data-field="banner"
+                            src="{{ banner_url }}"
+                            alt="{{ metadata.title }}"
+                        >{% endif %}
+                    {% block content %}{% endblock %}
+                </main>
+                {% block footer %}{% endblock %}
+            </div>
+        </body>
+    </html>
+{% endtimezone %}

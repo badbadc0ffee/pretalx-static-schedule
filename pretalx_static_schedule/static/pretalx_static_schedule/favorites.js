@@ -1,0 +1,77 @@
+(() => {
+  const status = document.querySelector("[data-favorites-status]");
+  const empty = document.querySelector("[data-favorites-empty]");
+  function showStatus(message) {
+    if (!status) return;
+    status.textContent = message;
+    status.hidden = message === "";
+  }
+
+  if (location.protocol === "file:") {
+    if (empty) showStatus("Open the schedule through a local web server to use favorites.");
+    return;
+  }
+
+  const exportPath = new URL("../", document.currentScript.src).pathname;
+  const prefix = `fahrplan-favorites:${exportPath}:`;
+  const days = document.querySelectorAll("[data-favorite-day]");
+  const buttons = document.querySelectorAll("button[data-favorite-btn]");
+  const navigation = document.querySelectorAll("[data-favorites-nav]");
+  const counts = document.querySelectorAll("[data-favorite-count]");
+
+  function render(favorites) {
+    for (const button of buttons) {
+      const saved = favorites.has(button.dataset.favoriteBtn);
+      const label = saved ? "Remove from my schedule" : "Save to my schedule";
+      button.setAttribute("aria-pressed", String(saved));
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.querySelector("i").className = saved ? "bi bi-bookmark-fill" : "bi bi-bookmark";
+      button.hidden = false;
+    }
+    for (const item of navigation) item.hidden = false;
+    for (const count of counts) {
+      count.textContent = favorites.size;
+      count.hidden = favorites.size === 0;
+    }
+    let hasSavedEvents = false;
+    for (const day of days) {
+      day.hidden = true;
+      for (const card of day.querySelectorAll("[data-kind='session']")) {
+        card.hidden = !favorites.has(card.dataset.session);
+        if (!card.hidden) day.hidden = false;
+      }
+      hasSavedEvents ||= !day.hidden;
+    }
+    if (empty) empty.hidden = hasSavedEvents;
+  }
+
+  function update(code) {
+    try {
+      if (code) {
+        const key = prefix + code;
+        if (localStorage.getItem(key) === null) localStorage.setItem(key, "1");
+        else localStorage.removeItem(key);
+      }
+      const codes = Object.keys(localStorage)
+        .filter((key) => key.startsWith(prefix))
+        .map((key) => key.slice(prefix.length));
+      render(new Set(codes));
+      showStatus("");
+    } catch {
+      showStatus("Could not access saved events. Check your browser storage settings.");
+    }
+  }
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === null || event.key.startsWith(prefix)) update();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) update();
+  });
+  document.addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-favorite-btn]");
+    if (button) update(button.dataset.favoriteBtn);
+  });
+  update();
+})();

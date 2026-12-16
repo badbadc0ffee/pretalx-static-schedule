@@ -1,7 +1,26 @@
 {% extends "pretalx_static_schedule/base.html" %}
 {% block content %}
-    {% if page.kind == "day" %}<h1>
-            <time datetime="{{ page.days.0.date }}">{{ page.days.0.label }}</time>
-        </h1>{% else %}<h1 data-label="all-sessions" aria-label="All sessions"></h1>{% endif %}
-    {% include "pretalx_static_schedule/session_groups.html" %}
+    <h1 class="sr-only">{{ page.title }}</h1>
+    <div class="{% if page.kind == 'calendar' %}flex relative flex-col flex-grow gap-2 min-w-min lg:grid lg:gap-x-3 fahrplan-grid{% else %}flex relative flex-col flex-grow gap-2 min-w-min{% endif %}">
+        {% if page.kind == 'calendar' %}
+            {% for step in page.time_steps %}
+                <div
+                    class="hidden lg:block hub-fahrplan__time-slot border-t {% if step.start.minute == 30 %}border-dashed border-rule-subtle{% else %}border-rule{% endif %}"
+                    style="grid-column: 1/-1; grid-row-start: slice-{{ step.start|date:'Y-m-d_H-i' }}"
+                >
+                </div>
+                <div
+                    class="hidden justify-center pt-0.5 text-xs tabular-nums lg:flex hub-fahrplan__time-slot {% if step.start.minute == 0 %}font-semibold text-body{% else %}text-body-subtle{% endif %}"
+                    style="grid-column: 1; grid-row-start: slice-{{ step.start|date:'Y-m-d_H-i' }}; grid-row-end: slice-{{ step.end|date:'Y-m-d_H-i' }}"
+                >
+                    {{ step.start|date:'H:i' }}
+                </div>
+            {% endfor %}
+            <div style="grid-row: header"></div>
+            {% for room in page.rooms %}<div class="hidden sticky top-0 justify-center items-center font-semibold border-b-2 lg:flex border-rule bg-page text-heading room z-90 row-[header]">
+                    {{ room.name }}
+                </div>{% endfor %}
+        {% endif %}
+        {% include "pretalx_static_schedule/session_groups.html" %}
+    </div>
 {% endblock %}

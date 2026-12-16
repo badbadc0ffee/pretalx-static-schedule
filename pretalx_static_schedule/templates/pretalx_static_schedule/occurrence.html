@@ -1,38 +1,26 @@
-{% load tz %}
-{% timezone metadata.timezone %}
-    <dl>
-        <div data-field="start">
-            <dt aria-label="Start"></dt>
-            <dd><time datetime="{{ occurrence.start|date:'c' }}">{{ occurrence.start|date:"F j, Y, H:i" }}</time></dd>
-        </div>
-        <div data-field="end">
-            <dt aria-label="End"></dt>
-            <dd><time datetime="{{ occurrence.end|date:'c' }}">{{ occurrence.end|date:"F j, Y, H:i" }}</time></dd>
-        </div>
-        <div data-field="duration">
-            <dt aria-label="Duration"></dt>
-            <dd>
-                <data
-                    value="{{ occurrence.duration_iso }}"
-                    aria-label="{{ occurrence.duration }} minutes"
-                >{{ occurrence.duration }}</data>
-            </dd>
-        </div>
-        <div data-field="room">
-            <dt aria-label="Room"></dt>
-            <dd>
-                <a
-                    data-room="{{ occurrence.room_id }}"
-                    href="{{ page.asset_prefix }}rooms/{{ occurrence.room_id }}.html"
-                    {% if occurrence.room_description %}title="{{ occurrence.room_description }}"{% endif %}
-                >{{ occurrence.room_name }}</a>
-            </dd>
-        </div>
-    </dl>
-    {% if occurrence.signup_status == "full" %}<p data-state="signup-full" aria-label="This session is currently full.">
-        </p>{% elif occurrence.signup_status == "open" %}<p
-            data-state="signup-open"
-            aria-label="This session requires attendees to sign up."
-        >
-        </p>{% endif %}
-{% endtimezone %}
+<div class="flex flex-wrap gap-y-1 gap-x-5 text-body">
+    <span><i class="mr-1 bi bi-{{ occurrence.day_index }}-square" aria-hidden="true"></i>Day
+        {{ occurrence.day_index }}</span>
+    <span class="tabular-nums" data-field="start"><i class="mr-1 bi bi-clock" aria-hidden="true"></i><time
+            datetime="{{ occurrence.start|date:'c' }}"
+        >{{ occurrence.start|date:'M j, Y, H:i' }}</time>–<time
+            data-field="end"
+            datetime="{{ occurrence.end|date:'c' }}"
+        >{{ occurrence.end|date:'H:i' }}</time></span>
+    <span data-field="room"><i class="mr-1 bi bi-geo-alt-fill" aria-hidden="true"></i><a
+            data-room="{{ occurrence.room_id }}"
+            href="{{ page.asset_prefix }}rooms/{{ occurrence.room_id }}.html"
+            {% if occurrence.room_description %}title="{{ occurrence.room_description }}"{% endif %}
+        >{{ occurrence.room_name }}</a></span>
+    {% if session.language %}<span data-field="language"><i class="mr-1 bi bi-translate" aria-hidden="true"></i><data
+                value="{{ session.language }}"
+            >{{ session.language_name }}</data></span>{% endif %}
+    <span class="sr-only" data-field="duration"><data
+            value="{{ occurrence.duration_iso }}"
+        >{{ occurrence.duration_label }}</data></span>
+</div>
+{% if occurrence.signup_status == 'full' %}<p class="mt-2 text-body" data-state="signup-full">
+        This session is currently full.
+    </p>{% elif occurrence.signup_status == 'open' %}<p class="mt-2 text-body" data-state="signup-open">
+        This session requires attendees to sign up.
+    </p>{% endif %}

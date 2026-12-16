@@ -1,0 +1,30 @@
+{% extends "pretalx_static_schedule/base.html" %}
+{% block content %}
+    <h1 class="text-3xl font-bold text-heading mb-6">
+        <i class="mr-2 bi bi-bookmark-fill" aria-hidden="true"></i>My Schedule
+    </h1>
+    <p class="mb-6 text-sm text-body">Your schedule is stored locally in this browser.</p>
+    <noscript><p>Enable JavaScript to save and view your events.</p></noscript>
+    <div class="py-12 text-center" data-favorites-empty hidden>
+        <i class="block mb-4 text-6xl text-body-subtle bi bi-bookmark" aria-hidden="true"></i>
+        <h2 class="mb-2 text-xl font-semibold text-body">No saved events yet</h2>
+        <p class="mb-4 text-body-subtle">Choose the bookmark on an event to save it to your schedule.</p>
+        <a
+            class="inline-flex gap-2 items-center py-2 px-4 text-sm font-medium text-white rounded-lg transition-colors bg-brand hover:bg-brand-strong"
+            href="index.html"
+        ><i class="bi bi-card-list" aria-hidden="true"></i>Browse Schedule</a>
+    </div>
+    {% for group in page.groups %}
+        <section data-favorite-day hidden>
+            <h2 class="flex flex-wrap gap-x-3 items-baseline pt-6 pb-2 text-2xl font-semibold text-heading">
+                <span>{{ group.label }}</span><span class="text-base font-medium text-body-subtle">Day
+                    {{ group.index }}</span>
+            </h2>
+            <div class="flex flex-col gap-2">
+                {% for session in group.items %}
+                    {% if session.code %}{% include "pretalx_static_schedule/session_summary.html" with heading_level=3 %}{% endif %}
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+{% endblock %}

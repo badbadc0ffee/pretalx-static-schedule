@@ -1,4 +1,21 @@
-<article {% for name, value in occurrence.attributes.items %} {{ name }}="{{ value }}"{% endfor %}>
-    <h{{ heading_level }}>{{ occurrence.title }}</h{{ heading_level }}>
-    {% include "pretalx_static_schedule/occurrence.html" %}
-</article>
+<div
+    class="overflow-hidden relative"
+    {% for name, value in occurrence.attributes.items %} {{ name }}="{{ value }}"{% endfor %}
+    {% if page.kind == 'calendar' %}style="{{ occurrence.grid_style }}"{% endif %}
+>
+    <div class="grid h-full overflow-hidden z-30 border border-dashed grid-cols-[4.25rem_1fr] border-default bg-neutral-primary-soft rounded-sm event-blocker">
+        <div class="flex flex-col gap-0.5 py-2.5 px-2 text-sm tabular-nums leading-tight blocker-bg">
+            <div class="font-semibold">
+                <time datetime="{{ occurrence.start|date:'c' }}">{{ occurrence.start|date:'H:i' }}</time>
+            </div>
+            <div class="opacity-85">{{ occurrence.duration_label }}</div>
+        </div>
+        <div class="flex overflow-hidden flex-col gap-1 py-2.5 px-3 min-w-0">
+            <h{{ heading_level }}
+                class="font-semibold leading-snug text-heading"
+            >{{ occurrence.title }}</h{{ heading_level }}><span
+                class="text-sm text-body-subtle"
+            >{{ occurrence.room_name }}</span>
+        </div>
+    </div>
+</div>

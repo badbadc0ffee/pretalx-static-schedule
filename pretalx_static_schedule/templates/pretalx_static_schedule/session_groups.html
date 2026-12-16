@@ -1,16 +1,20 @@
 {% for group in page.groups %}
-    <section data-day="{{ group.date }}">
-        <h2>
-            <a href="{{ page.asset_prefix }}{{ group.filename }}"><time
-                    datetime="{{ group.date }}"
-                >{{ group.label }}</time></a>
+    <div
+        class="fp-day break-after-avoid"
+        data-day="{{ group.date }}"
+        {% if page.kind == 'calendar' %}
+            style="grid-column: 1 / span calc(var(--total-rooms) + 2); grid-row: {{ group.grid_row }}"
+        {% endif %}
+    >
+        <span id="day-{{ group.index }}" class="relative -top-16"></span>
+        <h2 class="flex flex-wrap gap-x-3 items-baseline pt-6 pb-2 text-2xl font-semibold text-heading">
+            <span><a class="text-inherit hover:no-underline" href="{{ page.asset_prefix }}{{ group.filename }}"><time
+                        datetime="{{ group.date }}"
+                    >{{ group.label }}</time></a></span><span class="text-base font-medium text-body-subtle">Day
+                {{ group.index }}</span>
         </h2>
-        {% if group.items %}
-            <ol data-rel="sessions" aria-label="Sessions">
-                {% for session in group.items %}<li>
-                        {% include "pretalx_static_schedule/session_summary.html" with heading_level=3 %}
-                    </li>{% endfor %}
-            </ol>
-        {% else %}<p data-state="no-sessions" aria-label="No sessions."></p>{% endif %}
-    </section>
-{% empty %}<p data-state="no-sessions" aria-label="No sessions."></p>{% endfor %}
+    </div>
+    {% for session in group.items %}
+        {% include "pretalx_static_schedule/session_summary.html" with heading_level=3 %}
+    {% empty %}<p data-state="no-sessions">No sessions.</p>{% endfor %}
+{% empty %}<p data-state="no-sessions">No sessions.</p>{% endfor %}
