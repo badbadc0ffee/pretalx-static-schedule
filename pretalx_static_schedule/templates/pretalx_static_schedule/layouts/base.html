@@ -8,7 +8,7 @@
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>{% block title %}{{ page.title }} – {{ metadata.title }}{% endblock %}</title>
             <script src="{{ page.asset_prefix }}assets/color-scheme.js"></script>
-            <script defer src="{{ page.asset_prefix }}assets/favorites.js"></script>
+            <script defer src="{{ page.asset_prefix }}assets/favorites.js" data-event-slug="{{ event.slug }}"></script>
             <link rel="stylesheet" href="{{ page.asset_prefix }}assets/schedule.css">
             <link rel="stylesheet" href="{{ page.asset_prefix }}assets/bootstrap-icons.css">
             <link rel="stylesheet" href="{{ page.asset_prefix }}assets/variables.css">

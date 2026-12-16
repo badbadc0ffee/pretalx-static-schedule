@@ -12,8 +12,10 @@
     return;
   }
 
-  const exportPath = new URL("../", document.currentScript.src).pathname;
-  const prefix = `fahrplan-favorites:${exportPath}:`;
+  const script = document.currentScript;
+  const key = `${script.dataset.eventSlug}_favs`;
+  const exportPath = new URL("../", script.src).pathname;
+  const legacyPrefix = `fahrplan-favorites:${exportPath}:`;
   const days = document.querySelectorAll("[data-favorite-day]");
   const buttons = document.querySelectorAll("button[data-favorite-btn]");
   const navigation = document.querySelectorAll("[data-favorites-nav]");
@@ -46,17 +48,35 @@
     if (empty) empty.hidden = hasSavedEvents;
   }
 
+  function loadFavorites() {
+    const stored = localStorage.getItem(key);
+    let codes;
+    try {
+      codes = JSON.parse(stored ?? "[]");
+    } catch {
+      codes = null;
+    }
+    if (!Array.isArray(codes)) {
+      localStorage.setItem(key, "[]");
+      return new Set();
+    }
+    return new Set(codes.filter((code) => typeof code === "string" && code.length > 0));
+  }
+
   function update(code) {
     try {
+      const favorites = loadFavorites();
+      const legacyKeys = Object.keys(localStorage).filter((name) => name.startsWith(legacyPrefix));
+      for (const legacyKey of legacyKeys) favorites.add(legacyKey.slice(legacyPrefix.length));
       if (code) {
-        const key = prefix + code;
-        if (localStorage.getItem(key) === null) localStorage.setItem(key, "1");
-        else localStorage.removeItem(key);
+        if (favorites.has(code)) favorites.delete(code);
+        else favorites.add(code);
       }
-      const codes = Object.keys(localStorage)
-        .filter((key) => key.startsWith(prefix))
-        .map((key) => key.slice(prefix.length));
-      render(new Set(codes));
+      if (code || legacyKeys.length) {
+        localStorage.setItem(key, JSON.stringify([...favorites]));
+        for (const legacyKey of legacyKeys) localStorage.removeItem(legacyKey);
+      }
+      render(favorites);
       showStatus("");
     } catch {
       showStatus("Could not access saved events. Check your browser storage settings.");
@@ -64,7 +84,7 @@
   }
 
   window.addEventListener("storage", (event) => {
-    if (event.key === null || event.key.startsWith(prefix)) update();
+    if (event.key === null || event.key === key) update();
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) update();

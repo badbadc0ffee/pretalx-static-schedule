@@ -54,10 +54,13 @@ The responsive sidebar uses native HTML popovers. Its theme button cycles
 through System, Light and Dark. The export saves the choice in the browser
 when hosted and keeps it in page URLs when opened from disk. The styles
 follow the system theme when JavaScript is disabled. Bookmark sessions to show
-them in **My Schedule**. Favorites are stored in the browser for the site's
-address. The local preview works without internet access. Pages use English
-interface text. Content retains its supplied language. Assets are bundled for
-offline use.
+them in **My Schedule**. The export uses pretalx's browser storage key,
+``<event-slug>_favs``, with a JSON list of session codes. Favorites carry
+over when pretalx and the export use the same scheme, host and port. Favorites
+from an older export at the same location move to the pretalx key on first
+load. The local preview works without internet access. Pages use English
+interface text. Content retains its supplied language. Assets are bundled
+for offline use.
 
 Template overrides
 ------------------
