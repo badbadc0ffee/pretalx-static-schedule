@@ -1,8 +1,17 @@
 {% extends "pretalx_static_schedule/layouts/base.html" %}
 {% block content %}
-    <h1 class="text-3xl font-bold text-heading mb-6">
-        <i class="mr-2 bi bi-bookmark-fill" aria-hidden="true"></i>My Schedule
-    </h1>
+    <div class="flex flex-wrap gap-3 justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-heading">
+            <i class="mr-2 bi bi-bookmark-fill" aria-hidden="true"></i>My Schedule
+        </h1>
+        <a
+            class="inline-flex gap-2 items-center py-2 px-4 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer shrink-0 bg-brand hover:bg-brand-strong hover:no-underline print:hidden"
+            href="https://events.ccc.de/congress/2026/hub/favorites/import/fahrplan/"
+            rel="external"
+            data-import-profile-favorites
+            hidden
+        ><i class="bi bi-person-check" aria-hidden="true"></i>Copy to Hub profile</a>
+    </div>
     <p class="mb-6 text-sm text-body">Your schedule is stored locally in this browser.</p>
     <noscript><p>Enable JavaScript to save and view your events.</p></noscript>
     <div class="py-12 text-center" data-favorites-empty hidden>

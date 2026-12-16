@@ -13,13 +13,15 @@
   }
 
   const script = document.currentScript;
-  const key = `${script.dataset.eventSlug}_favs`;
+  const { eventSlug } = script.dataset;
+  const key = `${eventSlug}_favs`;
   const exportPath = new URL("../", script.src).pathname;
   const legacyPrefix = `fahrplan-favorites:${exportPath}:`;
   const days = document.querySelectorAll("[data-favorite-day]");
   const buttons = document.querySelectorAll("button[data-favorite-btn]");
   const navigation = document.querySelectorAll("[data-favorites-nav]");
   const counts = document.querySelectorAll("[data-favorite-count]");
+  const hubLink = document.querySelector("a[data-import-profile-favorites]");
 
   function render(favorites) {
     for (const button of buttons) {
@@ -46,6 +48,17 @@
       hasSavedEvents ||= !day.hidden;
     }
     if (empty) empty.hidden = hasSavedEvents;
+    if (hubLink) {
+      const url = new URL(hubLink.href);
+      const selection = new URLSearchParams({
+        halfnarp: "v1",
+        c: eventSlug,
+        ids: [...favorites].join(","),
+      });
+      url.hash = favorites.size ? selection.toString() : "";
+      hubLink.href = url.href;
+      hubLink.hidden = favorites.size === 0;
+    }
   }
 
   function loadFavorites() {

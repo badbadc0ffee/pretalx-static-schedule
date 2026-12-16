@@ -224,7 +224,7 @@ class ScheduleRenderData:
                     {
                         "label": "My Schedule",
                         "icon": "bookmark",
-                        "filename": "favorites.html",
+                        "filename": "favorites/index.html",
                         "attributes": {},
                     }
                 ],
@@ -480,9 +480,9 @@ class ScheduleRenderData:
         yield self.overview(
             "sessions", self.talk_list_page, "Schedule List", self.days
         ) | {"template": "sessions/list.html"}
-        yield self.overview("favorites", "favorites.html", "My Schedule", self.days) | {
-            "template": "favorites/list.html"
-        }
+        yield self.overview(
+            "favorites", "favorites/index.html", "My Schedule", self.days
+        ) | {"template": "favorites/list.html"}
         for day in self.days:
             yield self.overview("day", day["filename"], day["date"], [day]) | {
                 "template": "sessions/list.html",

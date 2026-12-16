@@ -35,7 +35,7 @@ Pages and assets
 * ``/`` and ``/schedule/`` show the calendar with room columns and a
   five-minute time grid.
 * ``/talk/`` lists talks in chronological order.
-* ``favorites.html``: sessions saved in **My Schedule**.
+* ``/favorites/`` shows sessions saved in **My Schedule**.
 * ``days/<yy-mm-dd>.html``: daily schedule lists, including empty days.
 * ``tracks/<id>.html`` and ``rooms/<id>.html``: filtered lists and descriptions.
 * ``/talk/<code>/`` shows session details and speaker summaries.
@@ -58,9 +58,10 @@ them in **My Schedule**. The export uses pretalx's browser storage key,
 ``<event-slug>_favs``, with a JSON list of session codes. Favorites carry
 over when pretalx and the export use the same scheme, host and port. Favorites
 from an older export at the same location move to the pretalx key on first
-load. The local preview works without internet access. Pages use English
-interface text. Content retains its supplied language. Assets are bundled
-for offline use.
+load. **Copy to Hub profile** opens the 40C3 Hub import with the current
+selection. The local preview works without internet access. Pages use
+English interface text. Content retains its supplied language. Assets are
+bundled for offline use.
 
 Template overrides
 ------------------

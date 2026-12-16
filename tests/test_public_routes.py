@@ -26,6 +26,7 @@ def test_export_matches_pretalx_public_routes(
         "speakers": str(event.urls.speakers),
         "talk": str(submission.urls.public),
         "speaker": str(speaker.urls.public),
+        "favorites": event_path + "favorites/",
     }
     pages = {
         name: BeautifulSoup(
@@ -43,9 +44,14 @@ def test_export_matches_pretalx_public_routes(
         ("speakers", "speaker", "main a.speaker"),
         ("speaker", "talk", "main .event a"),
         ("speaker", "schedule", "nav a:has(.bi-calendar-week)"),
+        ("schedule", "favorites", "nav [data-favorites-nav] a"),
     ):
         href = pages[source].select_one(selector)["href"]
         assert urljoin(routes[source], href) == routes[target]
+
+    assert pages["favorites"].select_one("a[data-import-profile-favorites]")[
+        "href"
+    ] == ("https://events.ccc.de/congress/2026/hub/favorites/import/fahrplan/")
 
     home = BeautifulSoup(files["index.html"], "html.parser")
     assert home.main["data-page"] == "calendar"
