@@ -33,7 +33,10 @@
                             <span class="sr-only">Open sidebar</span>
                             <i class="bi bi-list" aria-hidden="true"></i>
                         </button>
-                        <a class="fahrplan-logo fahrplan-logo-small" href="{{ page.asset_prefix }}index.html"><img
+                        <a
+                            class="fahrplan-logo fahrplan-logo-small"
+                            href="{{ page.asset_prefix }}{{ metadata.schedule_href }}"
+                        ><img
                                 src="{{ page.asset_prefix }}assets/logo.svg"
                                 alt="40C3"
                             ></a>

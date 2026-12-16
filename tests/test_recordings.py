@@ -61,7 +61,9 @@ def test_recording_iframe_becomes_an_external_link(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     recording = page.select_one('[data-field="recording"]')
     assert recording is not None
     assert recording["aria-label"] == "Recording"
@@ -79,7 +81,9 @@ def test_no_recording_does_not_add_a_section(published_talk_slot, event):
         assert get_recording(published_talk_slot.submission) == {}
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert page.find("h1").get_text() == "Building <tools>"
     assert not page.select_one('[data-field="recording"]')
 
@@ -100,7 +104,9 @@ def test_recording_media_downloads_and_information(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     section = page.select_one('[data-field="recording"]')
     assert section is not None
     assert section.find("p").get_text(strip=True) == (
@@ -140,7 +146,9 @@ def test_recording_without_urls(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     section = page.select_one('[data-field="recording"]')
     if text:
         assert section.find("p").get_text(strip=True) == text
@@ -193,13 +201,13 @@ def test_local_recording_stays_external_in_any_directory(
         archive.extractall(tmp_path)
         assert set(archive.namelist()) == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             f"tracks/{published_talk_slot.submission.track_id}.html",
             f"rooms/{published_talk_slot.room_id}.html",
             *stylesheet_files,
-            "sessions/TOOLS01.html",
-            "speakers/ADA0001.html",
+            "talk/TOOLS01/index.html",
+            "speaker/ADA0001/index.html",
         }
         assert not any(
             part in {".", ".."}
@@ -209,7 +217,7 @@ def test_local_recording_stays_external_in_any_directory(
         assert not any(name.startswith("/") for name in archive.namelist())
     assert not (tmp_path / path).exists()
     page = BeautifulSoup(
-        (tmp_path / "sessions/TOOLS01.html").read_text(), "html.parser"
+        (tmp_path / "talk/TOOLS01/index.html").read_text(), "html.parser"
     )
     section = page.select_one('[data-field="recording"]')
     link = section.find("a")
@@ -230,7 +238,7 @@ def test_local_recording_stays_external_in_any_directory(
             assert not reference.startswith("/")
             resolved = urlsplit(
                 urljoin(
-                    f"https://static.example.org{deployment}sessions/TOOLS01.html",
+                    f"https://static.example.org{deployment}talk/TOOLS01/index.html",
                     reference,
                 )
             )
@@ -247,7 +255,9 @@ def test_recording_url_outside_storage_remains_external(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert page.select_one('[data-field="recording"] a')["href"] == url
     assert not any(name.startswith("media/") for name in files)
 
@@ -270,7 +280,9 @@ def test_recording_does_not_export_player_actions(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert not page.select_one('[data-field="recording"]')
     assert not page.find(["script", "iframe"])
 
@@ -282,7 +294,9 @@ def test_relative_provider_links_use_the_original_page_as_base(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert page.select_one('[data-field="recording"] a')["href"] == urljoin(
         published_talk_slot.submission.urls.public.full(),
         "../../../recordings/watch/123",
@@ -304,15 +318,17 @@ def test_recording_link_does_not_require_the_file_to_be_available(
 
     assert set(files) == {
         "index.html",
-        "speakers/index.html",
+        "speaker/index.html",
         f"tracks/{published_talk_slot.submission.track_id}.html",
         f"rooms/{published_talk_slot.room_id}.html",
         *day_files,
         *stylesheet_files,
-        "sessions/TOOLS01.html",
-        "speakers/ADA0001.html",
+        "talk/TOOLS01/index.html",
+        "speaker/ADA0001/index.html",
     }
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert page.select_one('[data-field="recording"] a')["href"] == urljoin(
         published_talk_slot.submission.urls.public.full(), url
     )
@@ -371,15 +387,15 @@ def test_organiser_download_includes_only_current_session_recordings(
     with ZipFile(BytesIO(response.content)) as archive:
         assert set(archive.namelist()) == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             f"tracks/{published_talk_slot.submission.track_id}.html",
             f"rooms/{published_talk_slot.room_id}.html",
             *stylesheet_files,
-            "sessions/CURRENT1.html",
-            "speakers/ADA0001.html",
+            "talk/CURRENT1/index.html",
+            "speaker/ADA0001/index.html",
         }
-        page = BeautifulSoup(archive.read("sessions/CURRENT1.html"), "html.parser")
+        page = BeautifulSoup(archive.read("talk/CURRENT1/index.html"), "html.parser")
         assert (
             page.select_one('[data-field="recording"] a')["href"]
             == "https://video.example.org/current"
@@ -412,15 +428,15 @@ def test_organiser_download_links_to_recording_without_copying_it(
     with ZipFile(BytesIO(response.content)) as archive:
         assert set(archive.namelist()) == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             f"tracks/{published_talk_slot.submission.track_id}.html",
             f"rooms/{published_talk_slot.room_id}.html",
             *stylesheet_files,
-            "sessions/TOOLS01.html",
-            "speakers/ADA0001.html",
+            "talk/TOOLS01/index.html",
+            "speaker/ADA0001/index.html",
         }
-        page = BeautifulSoup(archive.read("sessions/TOOLS01.html"), "html.parser")
+        page = BeautifulSoup(archive.read("talk/TOOLS01/index.html"), "html.parser")
         assert page.select_one('[data-field="recording"] a')["href"] == urljoin(
             published_talk_slot.submission.urls.public.full(), default_storage.url(name)
         )
@@ -468,7 +484,7 @@ def test_recording_attachment_stays_outside_the_archive(
     with ZipFile(BytesIO(data)) as archive:
         assert f"media/{recording.name}" not in archive.namelist()
         assert archive.read(f"media/{handout.name}") == b"Public handout"
-        page = BeautifulSoup(archive.read("sessions/TOOLS01.html"), "html.parser")
+        page = BeautifulSoup(archive.read("talk/TOOLS01/index.html"), "html.parser")
     assert page.select_one('[data-field="recording"] a')["href"] == absolute + suffix
     selector = (
         '[data-rel="files"] a'

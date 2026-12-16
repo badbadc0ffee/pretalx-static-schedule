@@ -203,8 +203,8 @@ def test_room_links_and_assets_work_after_extraction(
         ("index.html", ""),
         (day_files[0], "../"),
         (f"tracks/{submission.track_id}.html", "../"),
-        ("sessions/TOOLS01.html", "../"),
-        ("speakers/ADA0001.html", "../"),
+        ("talk/TOOLS01/index.html", "../../"),
+        ("speaker/ADA0001/index.html", "../../"),
         (room_file, "../"),
     ):
         page = BeautifulSoup((tmp_path / name).read_text(), "html.parser")
@@ -227,21 +227,21 @@ def test_room_links_and_assets_work_after_extraction(
                 tmp_path / unquote(resolved.path.removeprefix(deployment))
             ).is_file()
     page = BeautifulSoup((tmp_path / room_file).read_text(), "html.parser")
-    assert page.header.find("a")["href"] == "../index.html"
+    assert page.header.find("a")["href"] == "../schedule/"
     assert (
         page.select_one('article:is([data-kind="session"], [data-kind="break"]) h3 a')[
             "href"
         ]
-        == "../sessions/TOOLS01.html"
+        == "../talk/TOOLS01/"
     )
-    assert page.find("a", href="../speakers/ADA0001.html")
+    assert page.find("a", href="../speaker/ADA0001/")
     assert not page.find(["script", "form", "iframe"])
     detail = BeautifulSoup(
-        (tmp_path / "sessions/TOOLS01.html").read_text(), "html.parser"
+        (tmp_path / "talk/TOOLS01/index.html").read_text(), "html.parser"
     )
     assert (
         detail.select_one('[data-rel="sessions"] a[data-room]')["href"]
-        == "../" + room_file
+        == "../../" + room_file
     )
 
 
@@ -279,9 +279,9 @@ def test_room_descriptions_names_and_links(
         (link.get_text(), link["href"])
         for link in page.select('[data-field="description"] a')
     ] == [
-        ("Schedule", "../index.html"),
-        ("Session", "../sessions/TOOLS01.html"),
-        ("Speaker", "../speakers/ADA0001.html"),
+        ("Schedule", "../schedule/"),
+        ("Session", "../talk/TOOLS01/"),
+        ("Speaker", "../speaker/ADA0001/"),
     ]
     assert not page.find("practice")
     assert "Private room setup" not in page.get_text()

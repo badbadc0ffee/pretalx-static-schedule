@@ -34,9 +34,9 @@ def test_render_returns_a_complete_zip(
             *day_files,
             f"tracks/{published_talk_slot.submission.track_id}.html",
             f"rooms/{published_talk_slot.room_id}.html",
-            "sessions/TOOLS01.html",
-            "speakers/ADA0001.html",
-            "speakers/index.html",
+            "talk/TOOLS01/index.html",
+            "speaker/ADA0001/index.html",
+            "speaker/index.html",
         ]
         assert archive.testzip() is None
         for name in archive.namelist():
@@ -55,20 +55,20 @@ def test_render_returns_a_complete_zip(
         "speakers",
     }
     assertInHTML(
-        '<a href="sessions/TOOLS01.html">Building &lt;tools&gt;</a>',
+        '<a href="talk/TOOLS01/">Building &lt;tools&gt;</a>',
         (root / "index.html").read_text(encoding="utf-8"),
     )
-    detail = (root / "sessions/TOOLS01.html").read_text(encoding="utf-8")
+    detail = (root / "talk/TOOLS01/index.html").read_text(encoding="utf-8")
     assertInHTML('<h1 lang="en">Building &lt;tools&gt;</h1>', detail)
     assertInHTML(
-        '<a data-field="event" href="../index.html"><img src="../assets/logo.svg" alt="40C3"></a>',
+        '<a data-field="event" href="../../schedule/"><img src="../../assets/logo.svg" alt="40C3"></a>',
         detail,
     )
     assert "Room A" in detail
     assert "Ada Example" in detail
     assertInHTML(
         "<h1>Ada Example</h1>",
-        (root / "speakers/ADA0001.html").read_text(encoding="utf-8"),
+        (root / "speaker/ADA0001/index.html").read_text(encoding="utf-8"),
     )
     assert b"body" in (root / "assets/schedule.css").read_bytes()
 
@@ -82,7 +82,7 @@ def test_empty_published_schedule_has_a_valid_zip(
     with ZipFile(BytesIO(data)) as archive:
         assert set(archive.namelist()) == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             *stylesheet_files,
         }
@@ -137,12 +137,12 @@ def test_extracted_zip_includes_images_and_public_files(
     with ZipFile(BytesIO(data)) as archive:
         assert set(archive.namelist()) == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             f"tracks/{submission.track_id}.html",
             f"rooms/{published_talk_slot.room_id}.html",
-            "sessions/TOOLS01.html",
-            "speakers/ADA0001.html",
+            "talk/TOOLS01/index.html",
+            "speaker/ADA0001/index.html",
             *stylesheet_files,
             *expected_uploads,
         }

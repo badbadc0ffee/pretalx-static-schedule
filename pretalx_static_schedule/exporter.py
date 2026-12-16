@@ -14,7 +14,7 @@ from django.utils.translation import override
 
 from pretalx.common.exporter import BaseExporter
 
-from .rendering import ScheduleRenderData
+from .rendering import ScheduleRenderData, page_href
 
 
 class StaticScheduleExporter(BaseExporter):
@@ -52,16 +52,18 @@ class StaticScheduleExporter(BaseExporter):
         data = ScheduleRenderData(self.event, schedule)
         links = (
             {
-                self.event.urls.schedule: "index.html",
-                self.event.urls.schedule_nojs: "events.html",
-                self.event.urls.speakers: "speakers/index.html",
+                self.event.urls.base: "./",
+                self.event.urls.schedule: page_href(data.schedule_page),
+                self.event.urls.schedule_nojs: page_href(data.talk_list_page),
+                self.event.urls.talks: page_href(data.talk_list_page),
+                self.event.urls.speakers: page_href(data.speaker_list_page),
             }
             | {
-                session["submission"].urls.public: session["filename"]
+                session["submission"].urls.public: page_href(session["filename"])
                 for session in data.sessions.values()
             }
             | {
-                speaker["profile"].urls.public: speaker["filename"]
+                speaker["profile"].urls.public: page_href(speaker["filename"])
                 for speaker in data.speakers.values()
             }
         )
@@ -130,7 +132,10 @@ class StaticScheduleExporter(BaseExporter):
                     r'\brel="[^"]*\bexternal\b[^"]*"', match[1] + match[3]
                 ):
                     return match[0]
-                path = posixpath.relpath(links[url], directory)
+                destination = links[url]
+                path = posixpath.relpath(destination, directory)
+                if destination.endswith("/"):
+                    path += "/"
                 return f"{match[1]}{escape(path)}{match[3]}"
 
             files[name] = re.sub(

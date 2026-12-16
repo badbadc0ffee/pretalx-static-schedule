@@ -44,7 +44,7 @@ def test_bundled_logo_replaces_the_uploaded_logo_and_banner_stays_local(
     assert f"media/{uploads['logo'].name}" not in files
     path = f"media/{uploads['header'].name}"
     assert files[path] == contents
-    for page, prefix in (("index.html", ""), ("sessions/TOOLS01.html", "../")):
+    for page, prefix in (("index.html", ""), ("talk/TOOLS01/index.html", "../../")):
         html = files[page].decode("utf-8")
         assert prefix + quote(path) in HTMLReferences(html).references
         assert prefix + "assets/logo.svg" in HTMLReferences(html).references
@@ -55,13 +55,13 @@ def test_session_and_speaker_images_are_local(image_uploads, event):
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     for key in ("session", "avatar"):
         path = f"media/{uploads[key].name}"
         assert files[path] == contents
-        assert "../" + quote(path) in HTMLReferences(html).references
+        assert "../../" + quote(path) in HTMLReferences(html).references
     assertInHTML(
-        f'<a data-field="image" href="../{quote("media/" + uploads["session"].name)}"><img src="../{quote("media/" + uploads["session"].name)}" alt="This session’s header image"></a>',
+        f'<a data-field="image" href="../../{quote("media/" + uploads["session"].name)}"><img src="../../{quote("media/" + uploads["session"].name)}" alt="This session’s header image"></a>',
         html,
     )
 
@@ -75,8 +75,10 @@ def test_disabled_speaker_pictures_are_not_exported(image_uploads, event):
 
     assert f"media/{uploads['avatar'].name}" not in files
     assert (
-        "../" + quote(f"media/{uploads['avatar'].name}")
-        not in HTMLReferences(files["sessions/TOOLS01.html"].decode("utf-8")).references
+        "../../" + quote(f"media/{uploads['avatar'].name}")
+        not in HTMLReferences(
+            files["talk/TOOLS01/index.html"].decode("utf-8")
+        ).references
     )
 
 
@@ -101,7 +103,7 @@ def test_local_stylesheet(published_talk_slot, event):
     assert len(fonts) == 6
     for page, href in (
         ("index.html", "assets/schedule.css"),
-        ("sessions/TOOLS01.html", "../assets/schedule.css"),
+        ("talk/TOOLS01/index.html", "../../assets/schedule.css"),
     ):
         assertInHTML(
             f'<link rel="stylesheet" href="{href}">', files[page].decode("utf-8")
@@ -181,14 +183,14 @@ def test_public_downloads_are_local(published_talk_slot, event):
             )
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     for upload, contents, label in (
         (answer.answer_file, b"Public document", str(answer.answer_file)),
         (handout.resource, b"Public handout", "Handout"),
     ):
         path = f"media/{upload.name}"
         assert files[path] == contents
-        assertInHTML(f'<a href="../{quote(path)}">{label}</a>', html)
+        assertInHTML(f'<a href="../../{quote(path)}">{label}</a>', html)
     for upload in [private_resource.resource, *hidden]:
         assert f"media/{upload.name}" not in files
         assert quote(upload.name) not in html
@@ -236,10 +238,10 @@ def test_content_links_to_exported_pages_are_relative(
         )
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     refs = HTMLReferences(html).references
-    assert "TOOLS01.html" in refs
-    assert refs.count("../index.html") == 4
+    assert "./" in refs
+    assert refs.count("../../schedule/") == 4
     assert talk_url not in refs
     assert refs.count(event.urls.schedule.full()) == 0
     assert (
@@ -273,10 +275,10 @@ def test_content_links_to_copied_uploads_are_relative(
         submission.save(update_fields=["description"])
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     path = f"media/{resource.resource.name}"
     assert files[path] == b"Public handout"
-    assert HTMLReferences(html).references.count("../" + quote(path)) == 2
+    assert HTMLReferences(html).references.count("../../" + quote(path)) == 2
     assert url not in HTMLReferences(html).references
 
 
@@ -294,8 +296,8 @@ def test_uploaded_html_is_copied_without_changes(published_talk_slot, event):
     path = f"media/{resource.resource.name}"
     assert files[path] == contents
     assert (
-        "../" + quote(path)
-        in HTMLReferences(files["sessions/TOOLS01.html"].decode("utf-8")).references
+        "../../" + quote(path)
+        in HTMLReferences(files["talk/TOOLS01/index.html"].decode("utf-8")).references
     )
 
 

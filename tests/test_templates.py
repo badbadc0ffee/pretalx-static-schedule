@@ -56,15 +56,15 @@ def test_default_templates(published_talk_slot, event):
         ("sessions/list.html", "index.html", f"All sessions – {event.name}"),
         (
             "sessions/detail.html",
-            "sessions/TOOLS01.html",
+            "talk/TOOLS01/index.html",
             f"Building &lt;tools&gt; – {event.name}",
         ),
         (
             "speakers/detail.html",
-            "speakers/ADA0001.html",
+            "speaker/ADA0001/index.html",
             f"Ada Example – {event.name}",
         ),
-        ("speakers/list.html", "speakers/index.html", f"All speakers – {event.name}"),
+        ("speakers/list.html", "speaker/index.html", f"All speakers – {event.name}"),
     ):
         template_name = f"pretalx_static_schedule/{name}"
         assert (
@@ -80,19 +80,19 @@ def test_default_templates(published_talk_slot, event):
         ("sessions/list.html", "index.html", "event.name", "Fancy testevent"),
         (
             "sessions/detail.html",
-            "sessions/TOOLS01.html",
+            "talk/TOOLS01/index.html",
             "submission.title",
             "Building &lt;tools&gt;",
         ),
         (
             "speakers/detail.html",
-            "speakers/ADA0001.html",
+            "speaker/ADA0001/index.html",
             "speaker.profile.get_display_name",
             "Ada Example",
         ),
         (
             "speakers/list.html",
-            "speakers/index.html",
+            "speaker/index.html",
             "speakers.0.profile.get_display_name",
             "Ada Example",
         ),
@@ -144,14 +144,14 @@ def test_base_override_changes_all_pages(
             continue
         html = content.decode("utf-8")
         assertInHTML(f"<p>Custom site {event.name}</p>", html)
-    for name in ("index.html", "sessions/TOOLS01.html"):
+    for name in ("index.html", "talk/TOOLS01/index.html"):
         html = files[name].decode("utf-8")
         assertInHTML(
             f'<time datetime="{published_talk_slot.start.isoformat()}">{date_format(published_talk_slot.start.astimezone(event.tz), "F j, Y, H:i")}</time>',
             html,
         )
         assert "Building &lt;tools&gt;" in html
-    speaker_html = files["speakers/ADA0001.html"].decode("utf-8")
+    speaker_html = files["speaker/ADA0001/index.html"].decode("utf-8")
     assertInHTML("<h1>Ada Example</h1>", speaker_html)
     assertInHTML(f"<title>Ada Example – {event.name}</title>", speaker_html)
     assertInHTML(
@@ -160,7 +160,7 @@ def test_base_override_changes_all_pages(
     )
     assertInHTML(
         f"<title>Building &lt;tools&gt; – {event.name}</title>",
-        files["sessions/TOOLS01.html"].decode("utf-8"),
+        files["talk/TOOLS01/index.html"].decode("utf-8"),
     )
 
 
@@ -215,16 +215,16 @@ def test_intentionally_external_links_keep_their_original_destinations(
         page.main.find("a", string="External schedule")["href"]
         == event.urls.schedule.full()
     )
-    assert page.main.find("a", string="Local schedule")["href"] == "index.html"
+    assert page.main.find("a", string="Local schedule")["href"] == "schedule/"
 
 
 @pytest.mark.parametrize(
     ("name", "output"),
     (
         ("sessions/list.html", "index.html"),
-        ("sessions/detail.html", "sessions/TOOLS01.html"),
-        ("speakers/detail.html", "speakers/ADA0001.html"),
-        ("speakers/list.html", "speakers/index.html"),
+        ("sessions/detail.html", "talk/TOOLS01/index.html"),
+        ("speakers/detail.html", "speaker/ADA0001/index.html"),
+        ("speakers/list.html", "speaker/index.html"),
     ),
 )
 def test_override_extends_default_page(
@@ -245,7 +245,7 @@ def test_override_extends_default_page(
     html = files[output].decode("utf-8")
     assertInHTML(f"<p>Custom note {event.name}</p>", html)
     if name == "speakers/list.html":
-        assertInHTML('<a href="ADA0001.html">Ada Example</a>', html)
+        assertInHTML('<a href="ADA0001/">Ada Example</a>', html)
     else:
         assert "Building &lt;tools&gt;" in html
         assertInHTML(
@@ -287,18 +287,19 @@ def test_answers_template_override(published_talk_slot, event, template_director
         )
         == override
     )
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     assert html.count('class="custom-answers"') == 2
     for target in ("submission", "speaker"):
         assertInHTML(f"<p>{target}: Public answer</p>", html)
-    speaker_html = files["speakers/ADA0001.html"].decode("utf-8")
+    speaker_html = files["speaker/ADA0001/index.html"].decode("utf-8")
     assert speaker_html.count('class="custom-answers"') == 1
     assertInHTML("<p>speaker: Public answer</p>", speaker_html)
     assert "submission: Public answer" not in speaker_html
 
 
 @pytest.mark.parametrize(
-    "page", ("sessions/TOOLS01.html", "speakers/ADA0001.html", "speakers/index.html")
+    "page",
+    ("talk/TOOLS01/index.html", "speaker/ADA0001/index.html", "speaker/index.html"),
 )
 def test_speaker_information_template_override(
     published_speaker, event, template_directory, page
@@ -321,7 +322,7 @@ def test_speaker_information_template_override(
     assert 'class="biography"' not in html
 
 
-@pytest.mark.parametrize("page", ("sessions/TOOLS01.html", "speakers/index.html"))
+@pytest.mark.parametrize("page", ("talk/TOOLS01/index.html", "speaker/index.html"))
 def test_speaker_summary_template_override(
     published_speaker, event, template_directory, page
 ):
@@ -346,7 +347,7 @@ def test_speaker_summary_template_override(
 
 @pytest.mark.parametrize(
     ("page", "prefix"),
-    (("index.html", "sessions/"), ("speakers/ADA0001.html", "../sessions/")),
+    (("index.html", "talk/"), ("speaker/ADA0001/index.html", "../../talk/")),
 )
 def test_session_summary_template_override(
     published_speaker, event, template_directory, page, prefix
@@ -365,7 +366,7 @@ def test_session_summary_template_override(
     assert Path(get_template(template_name).origin.name) == override
     html = files[page].decode("utf-8")
     assertInHTML(
-        f'<article class="custom-session"><a href="{prefix}TOOLS01.html">Building &lt;tools&gt;</a></article>',
+        f'<article class="custom-session"><a href="{prefix}TOOLS01/index.html">Building &lt;tools&gt;</a></article>',
         html,
     )
     assert 'class="session"' not in html
@@ -398,7 +399,7 @@ def test_recording_template_override(
         files = StaticScheduleExporter(event).get_files()
 
     assert Path(get_template(template_name).origin.name) == override
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     assertInHTML(
         '<aside class="custom-recording"><h2>Building &lt;tools&gt;</h2>'
         '<a href="https://video.example.org/watch/123">Custom Session video</a></aside>',
@@ -425,7 +426,7 @@ def test_custom_session_template_can_render_plugin_information(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     assertInHTML("<h1>Custom Building &lt;tools&gt;</h1>", html)
     assertInHTML("<aside><p>Useful plugin information.</p></aside>", html)
     assert "<script" not in html
@@ -433,7 +434,7 @@ def test_custom_session_template_can_render_plugin_information(
 
 
 @pytest.mark.parametrize(
-    "page", ("index.html", "sessions/TOOLS01.html", "speakers/ADA0001.html")
+    "page", ("index.html", "talk/TOOLS01/index.html", "speaker/ADA0001/index.html")
 )
 def test_tags_template_override(published_talk_slot, event, template_directory, page):
     template_name = "pretalx_static_schedule/sessions/tags.html"

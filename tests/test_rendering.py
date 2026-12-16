@@ -381,7 +381,7 @@ def test_export_interface_is_english_and_preserves_authored_content(
             page = BeautifulSoup(content, "html.parser")
             assert page.html["lang"] == "en"
             assert page.select_one('[data-group="days"]')["aria-label"] == "Days"
-    session = BeautifulSoup(files["sessions/TOOLS01.html"], "html.parser")
+    session = BeautifulSoup(files["talk/TOOLS01/index.html"], "html.parser")
     assert session.h1.get_text() == submission.title
     assert submission.abstract in session.get_text()
     assert speaker.biography in session.get_text()
@@ -435,11 +435,11 @@ def test_templates_receive_prepared_page_data(published_talk_slot, event, mocker
         for call in render.call_args_list
         if "page" in call.args[1]
     }
-    detail = contexts["sessions/TOOLS01.html"]
+    detail = contexts["talk/TOOLS01/index.html"]
     assert detail["page"]["item"]["code"] == "TOOLS01"
     assert detail["session"]["language_name"] == "English"
     assert not detail["page"]["item"]["speakers"][0]["presentations"]
-    overview = contexts["speakers/index.html"]
+    overview = contexts["speaker/index.html"]
     entry = overview["page"]["items"][0]
     assert entry["relationship_mode"] == "references"
     assert entry["presentations"][0]["code"] == "TOOLS01"

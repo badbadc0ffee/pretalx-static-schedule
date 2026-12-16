@@ -12,7 +12,7 @@
                     >
                         <a
                             class="flex gap-3 items-center py-1.5 px-2 rounded-base hover:no-underline hover:bg-neutral-tertiary hover:text-heading {% if item.is_current %}bg-neutral-tertiary font-semibold text-heading{% else %}text-body{% endif %}"
-                            href="{{ page.asset_prefix }}{{ item.filename }}"
+                            href="{{ page.asset_prefix }}{{ item.href }}"
                             {% if item.is_current %}aria-current="page"{% endif %}
                         ><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i><span
                                 class="flex-1 whitespace-nowrap"
@@ -35,7 +35,7 @@
                         <a
                             class="flex gap-3 items-center py-1.5 px-2 hover:no-underline text-body rounded-base hover:bg-neutral-tertiary hover:text-heading"
                             data-day="{{ item.date }}"
-                            href="{% if page.kind == 'calendar' or page.kind == 'sessions' %}#day-{{ item.index }}{% else %}{{ page.asset_prefix }}{{ item.filename }}{% endif %}"
+                            href="{% if page.kind == 'calendar' or page.kind == 'sessions' %}#day-{{ item.index }}{% else %}{{ page.asset_prefix }}{{ item.href }}{% endif %}"
                             {% if item.is_current %}aria-current="page"{% endif %}
                         ><i class="bi bi-{{ item.icon }}" aria-hidden="true"></i><span><time
                                     datetime="{{ item.date }}"

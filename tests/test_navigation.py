@@ -30,7 +30,7 @@ def test_navigation_is_consistent_on_every_page(
     destinations = {
         "sessions": ["index.html"],
         "days": day_files,
-        "speakers": ["speakers/index.html"],
+        "speakers": ["speaker/index.html"],
         "tracks": [f"tracks/{track.pk}.html" for track in tracks],
         "rooms": [f"rooms/{room.pk}.html" for room in rooms],
     }
@@ -98,7 +98,7 @@ def test_navigation_omits_empty_track_and_room_groups(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    for name in ("index.html", *day_files, "speakers/index.html"):
+    for name in ("index.html", *day_files, "speaker/index.html"):
         page = BeautifulSoup(files[name], "html.parser")
         assert [group["data-group"] for group in page.select("header nav ul")] == [
             "sessions",

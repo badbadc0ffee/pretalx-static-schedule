@@ -29,13 +29,13 @@ def test_speaker_page_uses_the_shared_layout(published_speaker, event, tmp_path,
     assert content_type == "application/zip"
     with ZipFile(BytesIO(data)) as archive:
         archive.extractall(tmp_path)
-    html = (tmp_path / "speakers/ADA0001.html").read_text(encoding="utf-8")
+    html = (tmp_path / "speaker/ADA0001/index.html").read_text(encoding="utf-8")
     page = BeautifulSoup(html, "html.parser")
     assert page.find("h1").get_text() == name
     assert page.title.get_text() == f"{name} – {event.name}"
-    assert page.header.find("a")["href"] == "../index.html"
+    assert page.header.find("a")["href"] == "../../schedule/"
     assert page.header.find("a").img["alt"] == "40C3"
-    assert page.find("link", rel="stylesheet", href="../assets/schedule.css")
+    assert page.find("link", rel="stylesheet", href="../../assets/schedule.css")
     assert "Europe/Berlin" in page.header.get_text()
     assert parse_html(html)
     assert not page.find(["script", "form", "iframe"])
@@ -73,16 +73,16 @@ def test_shared_speakers_have_one_page_each(
         freeze_schedule(event.wip_schedule, "2.0", notify_speakers=False)
         files = StaticScheduleExporter(event).get_files()
 
-    assert {name for name in files if name.startswith("speakers/")} == {
-        "speakers/index.html",
-        "speakers/ADA0001.html",
-        f"speakers/{second_speaker.code}.html",
+    assert {name for name in files if name.startswith("speaker/")} == {
+        "speaker/index.html",
+        "speaker/ADA0001/index.html",
+        f"speaker/{second_speaker.code}/index.html",
     }
     for speaker in (published_speaker, second_speaker):
         assertInHTML(
-            "<h1>Ada Example</h1>", files[f"speakers/{speaker.code}.html"].decode()
+            "<h1>Ada Example</h1>", files[f"speaker/{speaker.code}/index.html"].decode()
         )
-    overview = BeautifulSoup(files["speakers/index.html"], "html.parser")
+    overview = BeautifulSoup(files["speaker/index.html"], "html.parser")
     assert {
         link["href"]
         for link in overview.select(
@@ -130,19 +130,19 @@ def test_speaker_pages_use_only_current_published_sessions(
             freeze_schedule(event.wip_schedule, "3.0", notify_speakers=False)
         files = StaticScheduleExporter(event).get_files()
 
-    assert {name for name in files if name.startswith("speakers/")} == {
-        "speakers/index.html",
-        "speakers/ADA0001.html",
+    assert {name for name in files if name.startswith("speaker/")} == {
+        "speaker/index.html",
+        "speaker/ADA0001/index.html",
     }
-    assert f"speakers/{excluded.code}.html" not in files
-    assert f"speakers/{unused.code}.html" not in files
-    overview = BeautifulSoup(files["speakers/index.html"], "html.parser")
+    assert f"speaker/{excluded.code}/index.html" not in files
+    assert f"speaker/{unused.code}/index.html" not in files
+    overview = BeautifulSoup(files["speaker/index.html"], "html.parser")
     assert [
         link["href"]
         for link in overview.select(
             'main > [data-rel="speakers"] > li > article[data-kind="speaker"] > h2 > a'
         )
-    ] == ["ADA0001.html"]
+    ] == ["ADA0001/"]
 
 
 def test_empty_schedule_has_no_individual_speaker_pages(
@@ -154,11 +154,11 @@ def test_empty_schedule_has_no_individual_speaker_pages(
 
     assert set(files) == {
         "index.html",
-        "speakers/index.html",
+        "speaker/index.html",
         *stylesheet_files,
         *day_files,
     }
-    overview = BeautifulSoup(files["speakers/index.html"], "html.parser")
+    overview = BeautifulSoup(files["speaker/index.html"], "html.parser")
     assert overview.select_one('[data-state="no-speakers"]')
     assert not overview.select('main > [data-rel="speakers"]')
 
@@ -179,7 +179,7 @@ def test_speaker_page_biography_uses_rich_text_and_local_links(
         published_speaker.save(update_fields=["biography", "internal_notes"])
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["speakers/ADA0001.html"], "html.parser")
+    page = BeautifulSoup(files["speaker/ADA0001/index.html"], "html.parser")
     biography = page.select_one('[data-field="biography"]')
     if has_biography:
         assert biography is not None
@@ -188,8 +188,8 @@ def test_speaker_page_biography_uses_rich_text_and_local_links(
             (link["href"], link.get_text()) for link in biography.find_all("a")
         ] == [
             ("https://example.org", "Project"),
-            ("../index.html", "Schedule"),
-            ("../sessions/TOOLS01.html", "Session"),
+            ("../../schedule/", "Schedule"),
+            ("../../talk/TOOLS01/", "Session"),
         ]
     else:
         assert biography is None
@@ -213,12 +213,12 @@ def test_speaker_page_uses_the_public_photo(
             published_speaker.save(update_fields=["profile_picture"])
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["speakers/ADA0001.html"], "html.parser")
+    page = BeautifulSoup(files["speaker/ADA0001/index.html"], "html.parser")
     photo = page.select_one('article[data-kind="speaker"] > [data-field="image"] img')
     path = f"media/{uploads['avatar'].name}"
     if request_avatar and has_photo:
         assert photo is not None
-        assert photo["src"] == "../" + quote(path)
+        assert photo["src"] == "../../" + quote(path)
         assert photo["alt"] == "Ada Example"
         assert photo.parent.name == "a"
         assert photo.parent["href"] == photo["src"]
@@ -240,7 +240,7 @@ def test_speaker_session_cards_contain_the_public_page_information(
     online = BeautifulSoup(response.content, "html.parser").select(
         ".speaker-talks .pretalx-session"
     )
-    page = BeautifulSoup(files["speakers/ADA0001.html"], "html.parser")
+    page = BeautifulSoup(files["speaker/ADA0001/index.html"], "html.parser")
     exported = page.select(
         '[data-rel="sessions"] article:is([data-kind="session"], [data-kind="break"])'
     )
@@ -252,7 +252,7 @@ def test_speaker_session_cards_contain_the_public_page_information(
         assert value.replace(" .", ".") in " ".join(
             exported[0].get_text(" ", strip=True).split()
         ).replace(" .", ".")
-    assert exported[0].find("a")["href"] == "../sessions/TOOLS01.html"
+    assert exported[0].find("a")["href"] == "../../talk/TOOLS01/"
     assert not exported[0].select('[data-rel="speakers"]')
     assert (
         exported[0].select_one('[data-field="start"] time').get_text().endswith("10:00")
@@ -269,16 +269,16 @@ def test_session_speaker_names_link_to_their_pages(published_talk_slot, event):
         published_talk_slot.submission.speakers.add(other)
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"], "html.parser")
+    page = BeautifulSoup(files["talk/TOOLS01/index.html"], "html.parser")
     assert {
         (link["href"], link.get_text())
         for link in page.select('article[data-kind="speaker"] > h2 > a')
     } == {
-        ("../speakers/ADA0001.html", "Ada Example"),
-        ("../speakers/BOB0001.html", "Ada Example"),
+        ("../../speaker/ADA0001/", "Ada Example"),
+        ("../../speaker/BOB0001/", "Ada Example"),
     }
     for link in page.select('article[data-kind="speaker"] > h2 > a'):
-        target = "speakers/" + link["href"].removeprefix("../speakers/")
+        target = "speaker/" + link["href"].removeprefix("../../speaker/") + "index.html"
         assert (
             BeautifulSoup(files[target], "html.parser").find("h1").get_text()
             == link.get_text()
@@ -316,7 +316,7 @@ def test_overview_speaker_names_link_to_their_pages(
     links = page.select('article[data-kind="session"] > [data-rel="speakers"] > li > a')
     assert len(links) == len(speakers)
     assert {(link["href"], link.get_text()) for link in links} == {
-        (f"speakers/{speaker.code}.html", speaker.get_display_name())
+        (f"speaker/{speaker.code}/index.html", speaker.get_display_name())
         for speaker in speakers
     }
     for link in links:
@@ -326,5 +326,5 @@ def test_overview_speaker_names_link_to_their_pages(
         page.select_one(
             'article:is([data-kind="session"], [data-kind="break"]) > h3 > a'
         )["href"]
-        == "sessions/TOOLS01.html"
+        == "talk/TOOLS01/index.html"
     )

@@ -44,7 +44,7 @@ def test_scalar_answers_match_online_page(
         )
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
@@ -92,7 +92,7 @@ def test_choice_labels_match_online_page(
         )
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
@@ -117,7 +117,7 @@ def test_unanswered_typed_field(published_talk_slot, event, variant, target):
         Answer.objects.create(question=question, answer="", **{target: obj})
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 

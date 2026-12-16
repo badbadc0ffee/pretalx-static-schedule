@@ -17,7 +17,9 @@ Restart pretalx. Enable the plugin under **Settings → Plugins**, publish a
 schedule, then select **Static HTML (ZIP)** under
 **Schedule → Export → More exports**.
 
-Extract the ZIP into a web server directory and open ``index.html``.
+Extract the ZIP into the web directory for the event. To keep the same
+addresses as pretalx, mount the directory at the event's existing URL
+prefix and configure the web server to serve ``index.html`` for directories.
 For a local preview, run this in the extracted directory.
 
 .. code-block:: bash
@@ -30,14 +32,15 @@ files, while **My Schedule** is available over HTTP or HTTPS.
 Pages and assets
 ---------------
 
-* ``index.html``: calendar with room columns and a five-minute time grid.
-* ``events.html``: chronological schedule list.
+* ``/`` and ``/schedule/`` show the calendar with room columns and a
+  five-minute time grid.
+* ``/talk/`` lists talks in chronological order.
 * ``favorites.html``: sessions saved in **My Schedule**.
 * ``days/<yy-mm-dd>.html``: daily schedule lists, including empty days.
 * ``tracks/<id>.html`` and ``rooms/<id>.html``: filtered lists and descriptions.
-* ``sessions/<code>.html``: session details and speaker summaries.
-* ``speakers/index.html``: alphabetical speaker overview.
-* ``speakers/<code>.html``: biography, public answers, files and sessions.
+* ``/talk/<code>/`` shows session details and speaker summaries.
+* ``/speaker/`` lists speakers alphabetically.
+* ``/speaker/<code>/`` shows a biography, public answers, files and sessions.
 * ``assets/``: bundled Fahrplan CSS, track and tag colors, Bootstrap Icons,
   logo and placeholder avatar.
 * ``media/``: uploaded images and public files used by the pages.
@@ -101,4 +104,5 @@ so prose can appear inside a linked card. Session templates can include plugin
 content with ``session_content`` and the pretalx session-page signal names.
 
 Existing overrides for the former list layout and stylesheet need to be
-adapted to the calendar and card structure. Entity filenames remain stable.
+adapted to the calendar and card structure. In navigation overrides, use
+``item.href`` for links and ``item.filename`` to identify archive files.

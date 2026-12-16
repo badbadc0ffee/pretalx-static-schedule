@@ -46,7 +46,7 @@ def test_export_is_english_regardless_of_the_online_page_language(
     with override(language), scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    for name in ("index.html", "sessions/TOOLS01.html", "speakers/ADA0001.html"):
+    for name in ("index.html", "talk/TOOLS01/index.html", "speaker/ADA0001/index.html"):
         page = BeautifulSoup(files[name].decode("utf-8"), "html.parser")
         assert page.html["lang"] == "en"
         assert "Fancy testevent" in page.title.get_text()
@@ -185,13 +185,13 @@ def test_extracted_site_contains_the_public_page_information(
         names = set(archive.namelist())
         assert {name for name in names if name.endswith(".html")} == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             f"tracks/{submission.track_id}.html",
             f"rooms/{slot.room_id}.html",
             f"rooms/{other_room.pk}.html",
-            "sessions/TOOLS01.html",
-            "speakers/ADA0001.html",
+            "talk/TOOLS01/index.html",
+            "speaker/ADA0001/index.html",
         }
         assert not any(name.endswith(".js") for name in names)
         assert f"media/{recording_name}" not in names
@@ -209,13 +209,13 @@ def test_extracted_site_contains_the_public_page_information(
 
     schedule = BeautifulSoup((tmp_path / "index.html").read_text(), "html.parser")
     session = BeautifulSoup(
-        (tmp_path / "sessions/TOOLS01.html").read_text(), "html.parser"
+        (tmp_path / "talk/TOOLS01/index.html").read_text(), "html.parser"
     )
     speaker_page = BeautifulSoup(
-        (tmp_path / "speakers/ADA0001.html").read_text(), "html.parser"
+        (tmp_path / "speaker/ADA0001/index.html").read_text(), "html.parser"
     )
     speaker_link = session.select_one('article[data-kind="speaker"] > h2 > a')
-    assert speaker_link["href"] == "../speakers/ADA0001.html"
+    assert speaker_link["href"] == "../../speaker/ADA0001/"
     assert text(speaker_link) == text(speaker_page.h1) == speaker.get_display_name()
     online_slots = overview.select(".pretalx-list-day .pretalx-session")
     exported_slots = schedule.select(
@@ -246,7 +246,7 @@ def test_extracted_site_contains_the_public_page_information(
     ):
         for selector in (".title", ".abstract", ".track", ".room"):
             assert text(online.select_one(selector)) in text(exported)
-        assert exported.find("a")["href"] == "../sessions/TOOLS01.html"
+        assert exported.find("a")["href"] == "../../talk/TOOLS01/"
         assert exported["data-day"] == date.isoformat()
         assert (
             text(online.select(".start")[-1])
@@ -271,7 +271,7 @@ def test_extracted_site_contains_the_public_page_information(
         photo = page.select_one(
             'article[data-kind="speaker"] > [data-field="image"] img'
         )
-        assert photo["src"] == "../" + quote(f"media/{uploads['avatar'].name}")
+        assert photo["src"] == "../../" + quote(f"media/{uploads['avatar'].name}")
         assert photo.parent["href"] == photo["src"]
         assert (tmp_path / "media" / uploads["avatar"].name).read_bytes() == image_data
         for label in ("speaker experience", "speaker format", "Workshop"):
@@ -283,7 +283,7 @@ def test_extracted_site_contains_the_public_page_information(
         assert experience.find("p").get_text() == "Builds small tools."
         assert experience.find("strong").get_text() == "small tools"
         download = page.find(
-            "a", href="../" + quote(f"media/{speaker_document.answer_file.name}")
+            "a", href="../../" + quote(f"media/{speaker_document.answer_file.name}")
         )
         assert bool(download) == (page is speaker_page)
         assert ("Public speaker document" in text(page)) == (page is speaker_page)

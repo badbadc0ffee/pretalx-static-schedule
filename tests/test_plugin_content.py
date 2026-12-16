@@ -30,7 +30,7 @@ def test_public_session_notes_are_exported(published_talk_slot, event):
         event.save(update_fields=["display_settings"])
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     assertInHTML("<p><strong>Before the session</strong></p>", html)
     assertInHTML("<p><strong>After the session</strong></p>", html)
     assert (
@@ -74,7 +74,9 @@ def test_session_hooks_receive_an_anonymous_public_request(
     ]
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     notes = [
         note for note in page.find_all("p") if "plugin information" in note.get_text()
     ]
@@ -93,7 +95,9 @@ def test_empty_session_hooks_add_no_content(
     register_signal_handler(html_below_session_pages, handler)
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert page.find("h1").get_text() == "Building <tools>"
     assert not page.find(["script", "form", "iframe"])
 
@@ -123,7 +127,7 @@ def test_plugin_information_keeps_formatting_and_removes_interactions(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     page = BeautifulSoup(html, "html.parser")
     section = page.find(id="TOOLS01-above-1")
     assertInHTML("<h2>Equipment</h2>", str(section))
@@ -182,11 +186,13 @@ def test_plugin_links_are_static_and_preserve_external_information(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     for label, target in (
-        ("Schedule", "../index.html"),
-        ("Session", "TOOLS01.html"),
-        ("Speaker", f"../speakers/{speaker.code}.html"),
+        ("Schedule", "../../schedule/"),
+        ("Session", "./"),
+        ("Speaker", f"../../speaker/{speaker.code}/"),
         ("Equipment details", "#TOOLS01-below-1"),
         (
             "Other public document",
@@ -226,7 +232,7 @@ def test_plugin_links_omit_online_actions(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     for label in (
         "Send feedback",
         "Edit submission",
@@ -250,7 +256,9 @@ def test_invalid_pretalx_redirects_keep_the_label_without_a_broken_link(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert page.find("p", string="Reference document")
     assert not page.find("a", string="Reference document")
 
@@ -296,19 +304,19 @@ def test_plugin_images_are_included_and_links_work_after_extraction(
         assert archive.read("assets/plugin/diagram.svg") == diagram.read_bytes()
         assert archive.read(f"media/{uploads['session'].name}") == image_data
     page = BeautifulSoup(
-        (extracted / "sessions/TOOLS01.html").read_text(), "html.parser"
+        (extracted / "talk/TOOLS01/index.html").read_text(), "html.parser"
     )
     section = page.find(id="TOOLS01-above-1")
-    assert section.find("img", alt="Equipment photo")["src"] == "../" + quote(
+    assert section.find("img", alt="Equipment photo")["src"] == "../../" + quote(
         f"media/{uploads['session'].name}"
     )
     assert (
         section.find("img", alt="Equipment diagram")["src"]
-        == "../assets/plugin/diagram.svg"
+        == "../../assets/plugin/diagram.svg"
     )
     assert (
         section.find("a", string="Full diagram")["href"]
-        == "../assets/plugin/diagram.svg"
+        == "../../assets/plugin/diagram.svg"
     )
     for deployment in ("/", "/conference/2026/"):
         for element in page.select("[href], [src]"):
@@ -320,7 +328,7 @@ def test_plugin_images_are_included_and_links_work_after_extraction(
             assert not reference.startswith("/")
             resolved = urlsplit(
                 urljoin(
-                    f"https://static.example.org{deployment}sessions/TOOLS01.html",
+                    f"https://static.example.org{deployment}talk/TOOLS01/index.html",
                     reference,
                 )
             )
@@ -348,20 +356,22 @@ def test_remote_plugin_images_become_links(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert page.find(
         "a", href="https://external.example.org/diagram.png"
     ).get_text() == (label or "Image")
     assert not page.find("img", src="https://external.example.org/diagram.png")
     assert set(files) == {
         "index.html",
-        "speakers/index.html",
+        "speaker/index.html",
         *day_files,
         f"tracks/{published_talk_slot.submission.track_id}.html",
         f"rooms/{published_talk_slot.room_id}.html",
         *stylesheet_files,
-        "sessions/TOOLS01.html",
-        "speakers/ADA0001.html",
+        "talk/TOOLS01/index.html",
+        "speaker/ADA0001/index.html",
     }
 
 
@@ -390,7 +400,7 @@ def test_session_hooks_receive_public_page_routing_and_event_context(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
     assertInHTML(
-        "<p>Public route context.</p>", files["sessions/TOOLS01.html"].decode("utf-8")
+        "<p>Public route context.</p>", files["talk/TOOLS01/index.html"].decode("utf-8")
     )
 
 
@@ -408,7 +418,9 @@ def test_only_enabled_plugins_add_session_information(
             disable_plugin(event, "pretalx_static_schedule")
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert bool(page.find(id="TOOLS01-above-1")) == enabled
 
 
@@ -432,7 +444,7 @@ def test_archived_and_wip_only_sessions_do_not_call_content_hooks(
     assert seen == []
     assert set(files) == {
         "index.html",
-        "speakers/index.html",
+        "speaker/index.html",
         f"tracks/{published_talk_slot.submission.track_id}.html",
         f"rooms/{published_talk_slot.room_id}.html",
         *stylesheet_files,
@@ -469,7 +481,9 @@ def test_repeated_published_sessions_call_each_hook_once(
         (html_above_session_pages, "TOOLS01", "2.0"),
         (html_below_session_pages, "TOOLS01", "2.0"),
     ]
-    page = BeautifulSoup(files["sessions/TOOLS01.html"].decode("utf-8"), "html.parser")
+    page = BeautifulSoup(
+        files["talk/TOOLS01/index.html"].decode("utf-8"), "html.parser"
+    )
     assert len(page.select('[data-rel="occurrences"] > li')) == 2
     assert len(page.find_all("p", string="Current session information.")) == 2
 
@@ -487,7 +501,7 @@ def test_plugin_image_inside_a_script_action_is_omitted(
     with scope(event=event):
         files = StaticScheduleExporter(event).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     assertInHTML("<p>Public information.</p>", html)
     assert "loadWidget" not in html
     assert "Open widget" not in html

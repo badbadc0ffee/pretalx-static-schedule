@@ -43,9 +43,9 @@ def test_original_variables_stylesheet_is_exported_with_event_overrides(
     assert b"url(" not in original
     for name, prefix in (
         ("index.html", ""),
-        ("sessions/TOOLS01.html", "../"),
-        ("speakers/ADA0001.html", "../"),
-        ("speakers/index.html", "../"),
+        ("talk/TOOLS01/index.html", "../../"),
+        ("speaker/ADA0001/index.html", "../../"),
+        ("speaker/index.html", "../"),
     ):
         page = BeautifulSoup((tmp_path / name).read_text(), "html.parser")
         assert [link["href"] for link in page.find_all("link", rel="stylesheet")] == [
@@ -90,9 +90,9 @@ def test_event_color_variables_are_exported(
     assert definitions["--color-text-on-primary"] == foreground
     for name in (
         "index.html",
-        "sessions/TOOLS01.html",
-        "speakers/ADA0001.html",
-        "speakers/index.html",
+        "talk/TOOLS01/index.html",
+        "speaker/ADA0001/index.html",
+        "speaker/index.html",
     ):
         page = BeautifulSoup(files[name], "html.parser")
         assert not page.find("style")
@@ -125,9 +125,9 @@ def test_session_cards_and_details_use_the_assigned_track_color(
     variables = files["assets/variables.css"].decode()
     for name, selector in (
         ("index.html", 'article:is([data-kind="session"], [data-kind="break"])'),
-        ("sessions/TOOLS01.html", 'article[data-kind="session"][data-view="detail"]'),
+        ("talk/TOOLS01/index.html", 'article[data-kind="session"][data-view="detail"]'),
         (
-            "speakers/ADA0001.html",
+            "speaker/ADA0001/index.html",
             'article:is([data-kind="session"], [data-kind="break"])',
         ),
     ):
@@ -193,7 +193,7 @@ def test_public_tags_use_their_configured_colors(
         )
         files = StaticScheduleExporter(event).get_files()
 
-    for name in ("index.html", "sessions/TOOLS01.html", "speakers/ADA0001.html"):
+    for name in ("index.html", "talk/TOOLS01/index.html", "speaker/ADA0001/index.html"):
         page = BeautifulSoup(files[name], "html.parser")
         badges = page.select("[data-tag]")
         assert len(badges) == (2 if has_public_tags else 0)

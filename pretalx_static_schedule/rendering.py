@@ -1,5 +1,5 @@
 import datetime as dt
-import posixpath
+from pathlib import PurePosixPath
 
 from django.utils.formats import date_format
 from django.utils.text import slugify
@@ -10,6 +10,12 @@ from pretalx.submission.domain.queries.question import public_answers_for_speake
 
 from . import __version__
 from .recording import recording_data
+
+
+def page_href(filename):
+    if PurePosixPath(filename).name == "index.html":
+        return filename.removesuffix("index.html") or "./"
+    return filename
 
 
 def omit_backlink(kind, codes, parent):
@@ -27,6 +33,10 @@ def language_name(code):
 class ScheduleRenderData:
     @override("en")
     def __init__(self, event, schedule):
+        self.public_base = PurePosixPath(str(event.urls.base))
+        self.schedule_page = self.public_filename(event.urls.schedule)
+        self.talk_list_page = self.public_filename(event.urls.talks)
+        self.speaker_list_page = self.public_filename(event.urls.speakers)
         self.metadata = {
             "title": str(event.name),
             "logo": event.logo,
@@ -35,6 +45,7 @@ class ScheduleRenderData:
             "timezone": event.timezone,
             "exporter_version": __version__,
             "source_url": str(event.urls.schedule.full()),
+            "schedule_href": page_href(self.schedule_page),
         }
         self.tracks = list(event.tracks.order_by("position", "pk"))
         self.rooms = list(event.rooms.order_by("position", "pk"))
@@ -107,7 +118,7 @@ class ScheduleRenderData:
                 attributes["data-track"] = str(submission.track_id)
             self.sessions[code] = {
                 "code": code,
-                "filename": f"sessions/{code}.html",
+                "filename": self.public_filename(submission.urls.public),
                 "url": str(submission.urls.public),
                 "submission": submission,
                 "title": submission.title,
@@ -132,7 +143,7 @@ class ScheduleRenderData:
                 if profile.code not in self.speakers:
                     self.speakers[profile.code] = {
                         "code": profile.code,
-                        "filename": f"speakers/{profile.code}.html",
+                        "filename": self.public_filename(profile.urls.public),
                         "url": str(profile.urls.public),
                         "profile": profile,
                         "name": profile.get_display_name(),
@@ -167,13 +178,13 @@ class ScheduleRenderData:
                 "items": [
                     {
                         "label": "Schedule Calendar",
-                        "filename": "index.html",
+                        "filename": self.schedule_page,
                         "icon": "calendar-week",
                         "attributes": {},
                     },
                     {
                         "label": "Schedule List",
-                        "filename": "events.html",
+                        "filename": self.talk_list_page,
                         "icon": "list-ul",
                         "attributes": {},
                     },
@@ -201,7 +212,7 @@ class ScheduleRenderData:
                     {
                         "label": "Speakers",
                         "icon": "people",
-                        "filename": "speakers/index.html",
+                        "filename": self.speaker_list_page,
                         "attributes": {},
                     }
                 ],
@@ -243,6 +254,11 @@ class ScheduleRenderData:
                 ],
             },
         ]
+
+    def public_filename(self, url):
+        return (
+            PurePosixPath(str(url)).relative_to(self.public_base) / "index.html"
+        ).as_posix()
 
     def session_view(
         self, code, *, occurrence=None, parent=None, expand=None, view="summary"
@@ -350,12 +366,16 @@ class ScheduleRenderData:
             "filename": filename,
             "title": title,
             "attributes": {"data-page": kind},
-            "asset_prefix": "../" if posixpath.dirname(filename) else "",
+            "asset_prefix": "../" * len(PurePosixPath(filename).parent.parts),
             "navigation": [
                 group
                 | {
                     "items": [
-                        item | {"is_current": item["filename"] == filename}
+                        item
+                        | {
+                            "href": page_href(item["filename"]),
+                            "is_current": item["filename"] == filename,
+                        }
                         for item in group["items"]
                     ]
                 }
@@ -441,7 +461,9 @@ class ScheduleRenderData:
             + " ".join(f"[room-{index}] 1fr" for index in room_columns.values())
             + " auto; }"
         )
-        page = self.overview("calendar", "index.html", "Schedule Calendar", self.days)
+        page = self.overview(
+            "calendar", self.schedule_page, "Schedule Calendar", self.days
+        )
         for group, day in zip(page["groups"], self.days, strict=True):
             group["grid_row"] = day["grid_row"]
         return page | {
@@ -452,10 +474,12 @@ class ScheduleRenderData:
         }
 
     def pages(self):
-        yield self.calendar()
-        yield self.overview("sessions", "events.html", "Schedule List", self.days) | {
-            "template": "sessions/list.html"
-        }
+        calendar = self.calendar()
+        yield calendar | {"filename": "index.html", "asset_prefix": ""}
+        yield calendar
+        yield self.overview(
+            "sessions", self.talk_list_page, "Schedule List", self.days
+        ) | {"template": "sessions/list.html"}
         yield self.overview("favorites", "favorites.html", "My Schedule", self.days) | {
             "template": "favorites/list.html"
         }
@@ -505,7 +529,7 @@ class ScheduleRenderData:
                 "item": item,
                 "speaker": item,
             }
-        yield self.page("speakers", "speakers/index.html", "All speakers") | {
+        yield self.page("speakers", self.speaker_list_page, "All speakers") | {
             "template": "speakers/list.html",
             "items": [
                 self.speaker_view(speaker["code"]) for speaker in self.sorted_speakers

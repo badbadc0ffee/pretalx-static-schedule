@@ -128,7 +128,7 @@ def test_shared_captions_and_current_navigation_style_are_external(
     assert 'header nav [aria-current="page"]' in css
     for name, label in (
         ("index.html", "All sessions"),
-        ("speakers/index.html", "All speakers"),
+        ("speaker/index.html", "All speakers"),
     ):
         page = BeautifulSoup(files[name], "html.parser")
         assert page.main.h1["aria-label"] == label

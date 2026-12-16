@@ -59,7 +59,7 @@ def test_root_single_relationships_appear_and_parent_backlinks_are_omitted(
             )
             freeze_schedule(event.wip_schedule, "2.0", notify_speakers=False)
         files = StaticScheduleExporter(event).get_files()
-    for filename in ("index.html", "sessions/TOOLS01.html"):
+    for filename in ("index.html", "talk/TOOLS01/index.html"):
         page = BeautifulSoup(files[filename], "html.parser")
         session = page.main.find("article")
         speakers = session.find(attrs={"data-rel": "speakers"}, recursive=False)
@@ -70,14 +70,14 @@ def test_root_single_relationships_appear_and_parent_backlinks_are_omitted(
         else:
             assert speakers.article["data-speaker"] == "ADA0001"
             assert not speakers.article.select('[data-rel="sessions"]')
-    for filename in ("speakers/index.html", "speakers/ADA0001.html"):
+    for filename in ("speaker/index.html", "speaker/ADA0001/index.html"):
         page = BeautifulSoup(files[filename], "html.parser")
         speaker = page.main.find("article")
         presentations = speaker.find(attrs={"data-rel": "sessions"}, recursive=False)
         assert len(presentations.find_all("li", recursive=False)) == (
             2 if repeated else 1
         )
-        if filename == "speakers/index.html":
+        if filename == "speaker/index.html":
             assert not presentations.find("article")
             assert all(
                 item["data-session"] == "TOOLS01"
@@ -133,7 +133,7 @@ def shared_presentations(image_uploads, event):
 
 
 def test_shared_presentations_keep_complete_compact_relationships(shared_presentations):
-    page = BeautifulSoup(shared_presentations["sessions/TOOLS01.html"], "html.parser")
+    page = BeautifulSoup(shared_presentations["talk/TOOLS01/index.html"], "html.parser")
     ada = page.main.select_one('article[data-speaker="ADA0001"]')
     related = ada.select_one('[data-rel="sessions"]')
     assert [
@@ -149,7 +149,7 @@ def test_shared_presentations_keep_complete_compact_relationships(shared_present
         '[data-rel="sessions"]'
     )
     speaker = BeautifulSoup(
-        shared_presentations["speakers/ADA0001.html"], "html.parser"
+        shared_presentations["speaker/ADA0001/index.html"], "html.parser"
     )
     for session in speaker.main.select('article[data-kind="session"]'):
         related = session.find(attrs={"data-rel": "speakers"}, recursive=False)
@@ -232,7 +232,9 @@ def test_articles_have_bounded_nesting_semantic_hooks_and_content_languages(
                     assert "lang" not in biography.attrs
         for relationship in page.main.select("[data-rel]"):
             assert relationship.find("li", recursive=False)
-    page = BeautifulSoup(shared_presentations["speakers/ADA0001.html"], "html.parser")
+    page = BeautifulSoup(
+        shared_presentations["speaker/ADA0001/index.html"], "html.parser"
+    )
     night = page.main.select('article[data-session="TOOLS01"]')[-1]
     assert night["data-day"] == event.date_from.isoformat()
     assert night.select_one('[data-field="start"] time')["datetime"].startswith(

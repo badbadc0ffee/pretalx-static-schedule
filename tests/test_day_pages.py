@@ -163,13 +163,13 @@ def test_daily_overview_links_and_assets_work_after_extraction(
         first.select_one('article:is([data-kind="session"], [data-kind="break"]) h3 a')[
             "href"
         ]
-        == "../sessions/TOOLS01.html"
+        == "../talk/TOOLS01/"
     )
     assert (
         first.select_one(
             'article[data-kind="session"] > [data-rel="speakers"] > li > a'
         )["href"]
-        == "../speakers/ADA0001.html"
+        == "../speaker/ADA0001/"
     )
 
 
@@ -215,7 +215,7 @@ def test_daily_overviews_have_date_titles_and_overview_links(
             " ".join(page.title.get_text().split())
             == f"{date.isoformat()} – {event.name}"
         )
-        assert page.select_one('header [data-field="event"]')["href"] == "../index.html"
+        assert page.select_one('header [data-field="event"]')["href"] == "../schedule/"
         assert page.select_one("section[data-day] h2 a")["href"] == f"../{name}"
         assert page.select_one('header [data-field="event"] img')["alt"] == "40C3"
         assert page.main.h1.time["datetime"] == date.isoformat()

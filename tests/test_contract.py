@@ -370,7 +370,7 @@ def test_representative_export_has_clean_structure_and_complete_local_references
         f"rooms/{review_export['empty_room']}.html",
     ):
         assert pages[filename].select_one('[data-state="no-sessions"]')
-    session = pages["sessions/TOOLS01.html"]
+    session = pages["talk/TOOLS01/index.html"]
     assert (
         session.select_one('[data-field="description"] code').get_text().strip()
         == '<div style="color: red">Example</div>'
@@ -384,9 +384,10 @@ def test_representative_export_has_clean_structure_and_complete_local_references
         'article[data-speaker="BOB0001"] [data-rel="sessions"]'
     )
     assert (
-        len(pages["speakers/BOB0001.html"].select('article[data-kind="session"]')) == 2
+        len(pages["speaker/BOB0001/index.html"].select('article[data-kind="session"]'))
+        == 2
     )
-    assert not pages["speakers/CLARA01.html"].select('[data-rel="speakers"]')
+    assert not pages["speaker/CLARA01/index.html"].select('[data-rel="speakers"]')
     assert session.find("a", href="https://video.example.org/recording")
     assert all(
         urlsplit(link["href"]).fragment == "unrelated" and urlsplit(link["href"]).netloc
@@ -431,7 +432,7 @@ def test_summary_media_is_limited_to_avatars_and_downloads_stay_on_details(
         ("session", "speaker"),
         ("speakers", "speaker"),
     }
-    session = pages["sessions/TOOLS01.html"].main.article
+    session = pages["talk/TOOLS01/index.html"].main.article
     body = session.select_one(':scope > [data-field="content"]')
     assert body.select_one(':scope > [data-field="image"] img')
     assert body.select_one(':scope > [data-field="abstract"]')
@@ -443,7 +444,7 @@ def test_summary_media_is_limited_to_avatars_and_downloads_stay_on_details(
     assert session.select_one(
         ':scope > [data-field="public-answers"] [data-state="no-file"]'
     )
-    speaker = pages["speakers/ADA0001.html"].main.article
+    speaker = pages["speaker/ADA0001/index.html"].main.article
     assert speaker.find("dt", string="Speaker document").find_next_sibling("dd").a
 
 

@@ -53,14 +53,14 @@ def test_single_talk_is_listed_in_the_speaker_overview_and_omitted_on_the_talk_p
         )
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["sessions/TOOLS01.html"], "html.parser")
-    for name in ("sessions/TOOLS01.html", "speakers/index.html"):
+    page = BeautifulSoup(files["talk/TOOLS01/index.html"], "html.parser")
+    for name in ("talk/TOOLS01/index.html", "speaker/index.html"):
         section = BeautifulSoup(files[name], "html.parser").find(
             "article", attrs={"data-speaker": speaker.code}
         )
         assert section.find("h2").get_text(strip=True) == "Ada Example"
         assertInHTML("<p>Builds <strong>small tools</strong>.</p>", str(section))
-        if name == "sessions/TOOLS01.html":
+        if name == "talk/TOOLS01/index.html":
             assert section.select_one('[data-rel="sessions"]') is None
             assert section.find("h3") is None
         else:
@@ -71,24 +71,25 @@ def test_single_talk_is_listed_in_the_speaker_overview_and_omitted_on_the_talk_p
                 for link in appearances.select(
                     ":scope > li > a:not([data-room]), :scope > li > article > :is(h2, h3) > a"
                 )
-            ] == ["../sessions/TOOLS01.html"] * (2 if repeated else 1)
+            ] == ["../talk/TOOLS01/"] * (2 if repeated else 1)
             assert not section.find("h3")
         assert "WIP appearance" not in section.get_text()
     assert len(page.select('[data-rel="occurrences"] > li')) == (2 if repeated else 1)
-    assert "sessions/WIP001.html" not in files
-    speaker_page = BeautifulSoup(files["speakers/ADA0001.html"], "html.parser")
+    assert "talk/WIP001/index.html" not in files
+    speaker_page = BeautifulSoup(files["speaker/ADA0001/index.html"], "html.parser")
     cards = speaker_page.select(
         '[data-rel="sessions"] article:is([data-kind="session"], [data-kind="break"])'
     )
     assert len(cards) == (2 if repeated else 1)
-    assert [card.find("a")["href"] for card in cards] == [
-        "../sessions/TOOLS01.html"
-    ] * len(cards)
+    assert [card.find("a")["href"] for card in cards] == ["../talk/TOOLS01/"] * len(
+        cards
+    )
     assert "WIP appearance" not in speaker_page.get_text()
 
 
 @pytest.mark.parametrize(
-    "page", ("sessions/TOOLS01.html", "speakers/ADA0001.html", "speakers/index.html")
+    "page",
+    ("talk/TOOLS01/index.html", "speaker/ADA0001/index.html", "speaker/index.html"),
 )
 def test_public_speaker_answers(published_talk_slot, event, page):
     with scope(event=event):
@@ -126,7 +127,8 @@ def test_public_speaker_answers(published_talk_slot, event, page):
 
 
 @pytest.mark.parametrize(
-    "page", ("sessions/TOOLS01.html", "speakers/ADA0001.html", "speakers/index.html")
+    "page",
+    ("talk/TOOLS01/index.html", "speaker/ADA0001/index.html", "speaker/index.html"),
 )
 def test_speaker_downloads_and_full_size_photo(image_uploads, event, tmp_path, page):
     uploads, image_data = image_uploads
@@ -159,13 +161,14 @@ def test_speaker_downloads_and_full_size_photo(image_uploads, event, tmp_path, p
         'article[data-kind="speaker"]'
     )
     document = answers[0].answer_file
-    if page == "speakers/ADA0001.html":
+    if page == "speaker/ADA0001/index.html":
         assertInHTML(
-            f'<a href="../media/{quote(document.name)}">{document}</a>', str(section)
+            f'<a href="../../media/{quote(document.name)}">{document}</a>', str(section)
         )
         assert section.select_one('[data-state="no-file"]')
     else:
-        assert not section.find("a", href=f"../media/{quote(document.name)}")
+        prefix = "../../" if page.startswith("talk/") else "../"
+        assert not section.find("a", href=f"{prefix}media/{quote(document.name)}")
         assert not section.select_one('[data-state="no-file"]')
         assert "Public document" not in section.get_text()
         assert "Missing document" not in section.get_text()
@@ -230,22 +233,22 @@ def test_speaker_links_resolve_to_exported_pages(
         for name, content in files.items()
         if name.endswith(".html")
     }
-    assert pages["sessions/TOOLS01.html"].find(
+    assert pages["talk/TOOLS01/index.html"].find(
         "article", attrs={"data-speaker": ada.code}
     )
-    assert pages["sessions/OTHER01.html"].find(
+    assert pages["talk/OTHER01/index.html"].find(
         "article", attrs={"data-speaker": bob.code}
     )
-    assert pages["sessions/TOOLS01.html"].find(
-        "a", href=f"../speakers/{bob.code}.html", string="Bob's profile"
+    assert pages["talk/TOOLS01/index.html"].find(
+        "a", href=f"../../speaker/{bob.code}/", string="Bob's profile"
     )
-    assert pages["sessions/OTHER01.html"].find(
-        "a", href=f"../speakers/{ada.code}.html", string="Ada's profile"
+    assert pages["talk/OTHER01/index.html"].find(
+        "a", href=f"../../speaker/{ada.code}/", string="Ada's profile"
     )
     for speaker, other, name in ((ada, bob, "Bob"), (bob, ada, "Ada")):
-        page = pages[f"speakers/{speaker.code}.html"]
+        page = pages[f"speaker/{speaker.code}/index.html"]
         for label in (f"About {name}", f"{name}'s page"):
-            assert page.find("a", href=f"{other.code}.html", string=label)
+            assert page.find("a", href=f"../{other.code}/", string=label)
     for name, page in pages.items():
         for link in page.find_all("a", href=True):
             url = urlsplit(link["href"])
@@ -324,9 +327,9 @@ def test_all_speaker_appearances_use_current_published_slots(
         files = StaticScheduleExporter(event).get_files()
 
     for name, prefix in (
-        ("sessions/TOOLS01.html", ""),
-        ("sessions/OTHER01.html", ""),
-        ("speakers/index.html", "../sessions/"),
+        ("talk/TOOLS01/index.html", ""),
+        ("talk/OTHER01/index.html", ""),
+        ("speaker/index.html", "../talk/"),
     ):
         page = BeautifulSoup(files[name].decode("utf-8"), "html.parser")
         section = page.find("article", attrs={"data-speaker": speaker.code})
@@ -349,7 +352,7 @@ def test_all_speaker_appearances_use_current_published_slots(
         assert "Room A" not in text
         assert "WIP appearance" not in text
         assert len(section.select('[data-rel="sessions"] > li')) == 3
-    overview = BeautifulSoup(files["speakers/index.html"], "html.parser")
+    overview = BeautifulSoup(files["speaker/index.html"], "html.parser")
     assert [
         section.h2.get_text(strip=True)
         for section in overview.select(
@@ -365,27 +368,27 @@ def test_all_speaker_appearances_use_current_published_slots(
         for link in bob_appearances.select(
             ":scope > li > a:not([data-room]), :scope > li > article > :is(h2, h3) > a"
         )
-    ] == ["../sessions/OTHER01.html"]
-    assert "sessions/WIP001.html" not in files
+    ] == ["../talk/OTHER01/"]
+    assert "talk/WIP001/index.html" not in files
     assert BeautifulSoup(
-        files["sessions/OTHER01.html"].decode("utf-8"), "html.parser"
-    ).find("a", href=f"../speakers/{speaker.code}.html")
+        files["talk/OTHER01/index.html"].decode("utf-8"), "html.parser"
+    ).find("a", href=f"../../speaker/{speaker.code}/")
     bob = (
-        BeautifulSoup(files["sessions/OTHER01.html"], "html.parser")
+        BeautifulSoup(files["talk/OTHER01/index.html"], "html.parser")
         .find("a", string="Bob Example")
         .find_parent("article", attrs={"data-kind": "speaker"})
     )
     assert bob.select_one('[data-rel="sessions"]') is None
     assert bob.find("h3") is None
-    speaker_page = BeautifulSoup(files["speakers/ADA0001.html"], "html.parser")
+    speaker_page = BeautifulSoup(files["speaker/ADA0001/index.html"], "html.parser")
     cards = speaker_page.select(
         '[data-rel="sessions"] article:is([data-kind="session"], [data-kind="break"])'
     )
     assert len(cards) == 3
     assert [card.find("a")["href"] for card in cards] == [
-        "../sessions/TOOLS01.html",
-        "../sessions/OTHER01.html",
-        "../sessions/TOOLS01.html",
+        "../talk/TOOLS01/",
+        "../talk/OTHER01/",
+        "../talk/TOOLS01/",
     ]
     for card, start, room, duration in zip(
         cards,

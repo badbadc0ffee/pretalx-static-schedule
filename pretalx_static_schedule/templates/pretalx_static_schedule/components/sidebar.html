@@ -17,7 +17,7 @@
             <a
                 class="flex flex-col items-center text-inherit"
                 data-field="event"
-                href="{{ page.asset_prefix }}index.html"
+                href="{{ page.asset_prefix }}{{ metadata.schedule_href }}"
             ><span class="fahrplan-logo"><img src="{{ page.asset_prefix }}assets/logo.svg" alt="40C3"></span></a>
             {% include "pretalx_static_schedule/components/navigation.html" %}
             <ul class="pt-2 mt-auto space-y-1 font-medium">

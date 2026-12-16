@@ -26,8 +26,11 @@
   // Firefox stores preferences separately for each local file.
   function updateLocalLinks() {
     for (const link of document.querySelectorAll('a[href]:not([href^="#"]):not([download])')) {
-      if (link.href.startsWith(localRoot) && !link.href.startsWith(`${localRoot}media/`) && link.pathname.endsWith(".html")) {
-        const href = themeUrl(link.href);
+      if (!link.href.startsWith(localRoot) || link.href.startsWith(`${localRoot}media/`)) continue;
+      const url = new URL(link.href);
+      if (url.pathname.endsWith("/")) url.pathname += "index.html";
+      if (url.pathname.endsWith(".html")) {
+        const href = themeUrl(url.href);
         if (href !== link.href) link.href = href;
       }
     }

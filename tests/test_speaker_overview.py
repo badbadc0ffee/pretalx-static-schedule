@@ -44,7 +44,7 @@ def test_speaker_overview_sorts_full_display_names_ignoring_case(
         submission.speakers.add(*speakers)
         files = StaticScheduleExporter(event).get_files()
 
-    page = BeautifulSoup(files["speakers/index.html"], "html.parser")
+    page = BeautifulSoup(files["speaker/index.html"], "html.parser")
     assert [
         (link["href"], link.get_text())
         for link in page.select(
@@ -63,7 +63,9 @@ def test_speaker_overview_sorts_full_display_names_ignoring_case(
     for link in page.select(
         'main > [data-rel="speakers"] > li > article[data-kind="speaker"] > h2 > a'
     ):
-        detail = BeautifulSoup(files[f"speakers/{link['href']}"], "html.parser")
+        detail = BeautifulSoup(
+            files[f"speaker/{link['href']}index.html"], "html.parser"
+        )
         assert detail.h1.get_text() == link.get_text()
 
 
@@ -76,10 +78,10 @@ def test_speaker_overview_links_and_assets_work_after_extraction(
     with ZipFile(BytesIO(data)) as archive:
         archive.extractall(tmp_path)
 
-    page = BeautifulSoup((tmp_path / "speakers/index.html").read_text(), "html.parser")
+    page = BeautifulSoup((tmp_path / "speaker/index.html").read_text(), "html.parser")
     assert page.main.h1["aria-label"] == "All speakers"
     assert page.title.get_text() == f"All speakers – {event.name}"
-    assert page.header.find("a")["href"] == "../index.html"
+    assert page.header.find("a")["href"] == "../schedule/"
     assert page.select_one('[data-field="schedule-version"] dd').get_text() == "1.0"
     assert (
         page.select_one(
@@ -88,7 +90,7 @@ def test_speaker_overview_links_and_assets_work_after_extraction(
         == "ADA0001.html"
     )
     talk = page.select_one('[data-rel="sessions"] > li > a')
-    assert talk["href"] == "../sessions/TOOLS01.html"
+    assert talk["href"] == "../talk/TOOLS01/"
     assert talk.get_text() == "Building <tools>"
     assert [link["href"] for link in page.find_all("link", rel="stylesheet")] == [
         "../assets/variables.css",
@@ -102,7 +104,7 @@ def test_speaker_overview_links_and_assets_work_after_extraction(
             continue
         resolved = urlsplit(
             urljoin(
-                f"https://static.example.org{deployment}speakers/index.html", reference
+                f"https://static.example.org{deployment}speaker/index.html", reference
             )
         )
         assert resolved.path.startswith(deployment)
@@ -139,13 +141,9 @@ def test_online_speaker_overview_links_are_rewritten(
         files = StaticScheduleExporter(event).get_files()
 
     for name, selector, destination in (
-        (
-            "sessions/TOOLS01.html",
-            '[data-field="description"] a',
-            "../speakers/index.html",
-        ),
-        ("speakers/ADA0001.html", '[data-field="biography"] a', "index.html"),
-        ("speakers/index.html", ".original-overview", "index.html"),
+        ("talk/TOOLS01/index.html", '[data-field="description"] a', "../../speaker/"),
+        ("speaker/ADA0001/index.html", '[data-field="biography"] a', "../"),
+        ("speaker/index.html", ".original-overview", "./"),
     ):
         page = BeautifulSoup(files[name], "html.parser")
         assert page.select_one(selector)["href"] == destination

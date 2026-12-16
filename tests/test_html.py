@@ -41,7 +41,7 @@ def test_empty_published_schedule(
         *stylesheet_files,
         "index.html",
         *day_files,
-        "speakers/index.html",
+        "speaker/index.html",
     ]
     html = files["index.html"].decode("utf-8")
     page = BeautifulSoup(html, "html.parser")
@@ -56,7 +56,7 @@ def test_schedule_overview(published_talk_slot, event):
         files = StaticScheduleExporter(event).get_files()
 
     html = files["index.html"].decode("utf-8")
-    assertInHTML('<a href="sessions/TOOLS01.html">Building &lt;tools&gt;</a>', html)
+    assertInHTML('<a href="talk/TOOLS01/">Building &lt;tools&gt;</a>', html)
     assertInHTML(
         f'<time datetime="{published_talk_slot.start.isoformat()}">{date_format(published_talk_slot.start.astimezone(event.tz), "F j, Y, H:i")}</time>',
         html,
@@ -79,13 +79,13 @@ def test_session_detail(published_talk_slot, event):
     with scope(event=event):
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
     assertInHTML('<h1 lang="en">Building &lt;tools&gt;</h1>', html)
     assertInHTML(
-        '<a data-field="event" href="../index.html"><img src="../assets/logo.svg" alt="40C3"></a>',
+        '<a data-field="event" href="../../schedule/"><img src="../../assets/logo.svg" alt="40C3"></a>',
         html,
     )
     assertInHTML(
@@ -99,7 +99,7 @@ def test_session_detail(published_talk_slot, event):
     assert "45 min" in " ".join(html.split())
     assert "Room A" in html
     assertInHTML(
-        f'<a data-room="{published_talk_slot.room_id}" href="../rooms/{published_talk_slot.room_id}.html" title="Main hall">Room A</a>',
+        f'<a data-room="{published_talk_slot.room_id}" href="../../rooms/{published_talk_slot.room_id}.html" title="Main hall">Room A</a>',
         html,
     )
     assert "Ada Example" in html
@@ -157,7 +157,7 @@ def test_public_answers_and_resources(published_talk_slot, event):
         )
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
@@ -195,7 +195,7 @@ def test_public_file_metadata(published_talk_slot, event):
         )
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
@@ -207,7 +207,7 @@ def test_public_file_metadata(published_talk_slot, event):
     assert "Public document" in html
     assert str(document.answer_file) in online_answer
     assertInHTML(
-        f'<a href="../media/{quote(document.answer_file.name)}">{document.answer_file}</a>',
+        f'<a href="../../media/{quote(document.answer_file.name)}">{document.answer_file}</a>',
         html,
     )
     assert "Missing document" in html
@@ -225,7 +225,7 @@ def test_unanswered_public_field(published_talk_slot, event):
         )
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
@@ -242,14 +242,14 @@ def test_language_and_recording_flag(published_talk_slot, event):
         submission.save(update_fields=["do_not_record"])
         files = StaticScheduleExporter(Event.objects.get(pk=event.pk)).get_files()
 
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     assert (
         BeautifulSoup(html, "html.parser")
         .select_one('[data-field="language"] data')
         .get_text()
         == "English"
     )
-    for name in ("index.html", "sessions/TOOLS01.html", "speakers/ADA0001.html"):
+    for name in ("index.html", "talk/TOOLS01/index.html", "speaker/ADA0001/index.html"):
         assert "This session will not be recorded." in files[name].decode("utf-8")
 
 
@@ -278,7 +278,7 @@ def test_session_content_language_is_always_exported(
         submission.save(update_fields=["content_locale"])
         html = (
             StaticScheduleExporter(Event.objects.get(pk=event.pk))
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
@@ -308,13 +308,13 @@ def test_session_track_is_exported_when_assigned(
             submission.save(update_fields=["track"])
         html = (
             StaticScheduleExporter(Event.objects.get(pk=event.pk))
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
     if has_track:
         link = BeautifulSoup(html, "html.parser").select_one('[data-field="track"] a')
-        assert link["href"] == f"../tracks/{submission.track_id}.html"
+        assert link["href"] == f"../../tracks/{submission.track_id}.html"
         assert link.get_text() == "Tools & <practice>"
     else:
         assert not BeautifulSoup(html, "html.parser").main.select(
@@ -346,7 +346,7 @@ def test_signup_information(published_talk_slot, event, orga_user, full, message
             )
         files = StaticScheduleExporter(event).get_files()
 
-    for name in ("index.html", "sessions/TOOLS01.html", "speakers/ADA0001.html"):
+    for name in ("index.html", "talk/TOOLS01/index.html", "speaker/ADA0001/index.html"):
         html = files[name].decode("utf-8")
         assert message in html
         assert "<form" not in html
@@ -379,13 +379,13 @@ def test_other_speaker_appearances(published_talk_slot, event):
         freeze_schedule(event.wip_schedule, "2.0", notify_speakers=False)
         html = (
             StaticScheduleExporter(event)
-            .get_files()["sessions/TOOLS01.html"]
+            .get_files()["talk/TOOLS01/index.html"]
             .decode("utf-8")
         )
 
     assert (
         BeautifulSoup(html, "html.parser").find("a", string="Other appearance")["href"]
-        == "OTHER01.html"
+        == "../OTHER01/"
     )
     assert "Unrelated appearance" not in html
 
@@ -403,10 +403,10 @@ def test_repeated_session_has_one_detail_page(published_talk_slot, event):
         freeze_schedule(event.wip_schedule, "2.0", notify_speakers=False)
         files = StaticScheduleExporter(event).get_files()
 
-    assert [name for name in files if name.startswith("sessions/")] == [
-        "sessions/TOOLS01.html"
-    ]
-    html = files["sessions/TOOLS01.html"].decode("utf-8")
+    assert [
+        name for name in files if name.startswith("talk/") and name != "talk/index.html"
+    ] == ["talk/TOOLS01/index.html"]
+    html = files["talk/TOOLS01/index.html"].decode("utf-8")
     assert "Room A" in html
     assert "Room B" in html
     assertInHTML(
@@ -440,14 +440,14 @@ def test_hidden_or_unscheduled_sessions_are_not_exported(
         freeze_schedule(event.wip_schedule, "2.0", notify_speakers=False)
         files = StaticScheduleExporter(event).get_files()
 
-    assert "sessions/HIDDEN1.html" not in files
+    assert "talk/HIDDEN1/index.html" not in files
     assert "Hidden session" not in files["index.html"].decode("utf-8")
     assert all(
         "Hidden session" not in BeautifulSoup(content, "html.parser").get_text()
         for name, content in files.items()
         if name.startswith("rooms/")
     )
-    assert "sessions/TOOLS01.html" in files
+    assert "talk/TOOLS01/index.html" in files
 
 
 def test_multiple_days_and_rooms(published_talk_slot, event):
@@ -518,7 +518,7 @@ def test_pages_use_published_times_and_rooms(published_talk_slot, event):
         )
         files = StaticScheduleExporter(event).get_files()
 
-    for name in ("index.html", "sessions/TOOLS01.html"):
+    for name in ("index.html", "talk/TOOLS01/index.html"):
         html = files[name].decode("utf-8")
         page = BeautifulSoup(html, "html.parser")
         assert {

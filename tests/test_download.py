@@ -43,18 +43,20 @@ def test_zip_download_from_organiser_interface(
     with ZipFile(BytesIO(response.content)) as archive:
         assert set(archive.namelist()) == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             f"tracks/{published_talk_slot.submission.track_id}.html",
             f"rooms/{published_talk_slot.room_id}.html",
-            "sessions/TOOLS01.html",
-            "speakers/ADA0001.html",
+            "talk/TOOLS01/index.html",
+            "speaker/ADA0001/index.html",
             *stylesheet_files,
         }
         page = BeautifulSoup(archive.read("index.html"), "html.parser")
         assert page.select_one('[data-field="schedule-version"] dd').get_text() == "1.0"
-        assert "Ada Example" in archive.read("sessions/TOOLS01.html").decode("utf-8")
-        assert "Ada Example" in archive.read("speakers/ADA0001.html").decode("utf-8")
+        assert "Ada Example" in archive.read("talk/TOOLS01/index.html").decode("utf-8")
+        assert "Ada Example" in archive.read("speaker/ADA0001/index.html").decode(
+            "utf-8"
+        )
 
 
 def test_zip_download_is_not_public(published_talk_slot, event, client):
@@ -104,7 +106,7 @@ def test_download_uses_the_latest_published_schedule(
     with ZipFile(BytesIO(response.content)) as archive:
         assert set(archive.namelist()) == {
             "index.html",
-            "speakers/index.html",
+            "speaker/index.html",
             *day_files,
             f"tracks/{published_talk_slot.submission.track_id}.html",
             f"rooms/{published_talk_slot.room_id}.html",
