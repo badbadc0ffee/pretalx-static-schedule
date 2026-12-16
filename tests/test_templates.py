@@ -33,38 +33,38 @@ def test_default_templates(published_talk_slot, event):
     template_root = (
         Path(apps.get_app_config("pretalx_static_schedule").path) / "templates"
     )
-    assert Path(get_template("pretalx_static_schedule/base.html").origin.name) == (
-        template_root / "pretalx_static_schedule/base.html"
-    )
-    assert Path(get_template("pretalx_static_schedule/answers.html").origin.name) == (
-        template_root / "pretalx_static_schedule/answers.html"
-    )
-    assert Path(get_template("pretalx_static_schedule/recording.html").origin.name) == (
-        template_root / "pretalx_static_schedule/recording.html"
-    )
+    assert Path(
+        get_template("pretalx_static_schedule/layouts/base.html").origin.name
+    ) == (template_root / "pretalx_static_schedule/layouts/base.html")
+    assert Path(
+        get_template("pretalx_static_schedule/components/answers.html").origin.name
+    ) == (template_root / "pretalx_static_schedule/components/answers.html")
+    assert Path(
+        get_template("pretalx_static_schedule/sessions/recording.html").origin.name
+    ) == (template_root / "pretalx_static_schedule/sessions/recording.html")
     for name in (
-        "speaker_info.html",
-        "speaker_summary.html",
-        "session_summary.html",
-        "session_body.html",
-        "tags.html",
+        "speakers/info.html",
+        "macros/speaker_card.html",
+        "sessions/summary.html",
+        "sessions/body.html",
+        "sessions/tags.html",
     ):
         assert Path(get_template(f"pretalx_static_schedule/{name}").origin.name) == (
             template_root / f"pretalx_static_schedule/{name}"
         )
     for name, output, title in (
-        ("schedule.html", "index.html", f"All sessions – {event.name}"),
+        ("sessions/list.html", "index.html", f"All sessions – {event.name}"),
         (
-            "session.html",
+            "sessions/detail.html",
             "sessions/TOOLS01.html",
             f"Building &lt;tools&gt; – {event.name}",
         ),
-        ("speaker.html", "speakers/ADA0001.html", f"Ada Example – {event.name}"),
         (
-            "speaker_overview.html",
-            "speakers/index.html",
-            f"All speakers – {event.name}",
+            "speakers/detail.html",
+            "speakers/ADA0001.html",
+            f"Ada Example – {event.name}",
         ),
+        ("speakers/list.html", "speakers/index.html", f"All speakers – {event.name}"),
     ):
         template_name = f"pretalx_static_schedule/{name}"
         assert (
@@ -77,21 +77,21 @@ def test_default_templates(published_talk_slot, event):
 @pytest.mark.parametrize(
     ("name", "output", "variable", "title"),
     (
-        ("schedule.html", "index.html", "event.name", "Fancy testevent"),
+        ("sessions/list.html", "index.html", "event.name", "Fancy testevent"),
         (
-            "session.html",
+            "sessions/detail.html",
             "sessions/TOOLS01.html",
             "submission.title",
             "Building &lt;tools&gt;",
         ),
         (
-            "speaker.html",
+            "speakers/detail.html",
             "speakers/ADA0001.html",
             "speaker.profile.get_display_name",
             "Ada Example",
         ),
         (
-            "speaker_overview.html",
+            "speakers/list.html",
             "speakers/index.html",
             "speakers.0.profile.get_display_name",
             "Ada Example",
@@ -103,7 +103,7 @@ def test_page_template_override(
 ):
     template_name = f"pretalx_static_schedule/{name}"
     override = template_directory / template_name
-    override.parent.mkdir()
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<!DOCTYPE html><html lang="en"><head><title>Custom page</title></head>'
         "<body><h1>Custom {{ " + variable + " }}</h1>"
@@ -123,8 +123,8 @@ def test_page_template_override(
 def test_base_override_changes_all_pages(
     published_talk_slot, published_speaker, event, template_directory
 ):
-    override = template_directory / "pretalx_static_schedule/base.html"
-    override.parent.mkdir()
+    override = template_directory / "pretalx_static_schedule/layouts/base.html"
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<!DOCTYPE html><html lang="en"><head><title>{% block title %}{{ page.title }} – {{ metadata.title }}{% endblock %}</title></head>'
         "<body><p>Custom site {{ event.name }}</p>"
@@ -136,7 +136,8 @@ def test_base_override_changes_all_pages(
         files = StaticScheduleExporter(event).get_files()
 
     assert (
-        Path(get_template("pretalx_static_schedule/base.html").origin.name) == override
+        Path(get_template("pretalx_static_schedule/layouts/base.html").origin.name)
+        == override
     )
     for name, content in files.items():
         if not name.endswith(".html"):
@@ -166,10 +167,10 @@ def test_base_override_changes_all_pages(
 def test_shared_shell_blocks_can_extend_the_defaults(
     published_talk_slot, event, template_directory
 ):
-    override = template_directory / "pretalx_static_schedule/base.html"
-    override.parent.mkdir()
+    override = template_directory / "pretalx_static_schedule/layouts/base.html"
+    override.parent.mkdir(parents=True)
     override.write_text(
-        '{% extends "pretalx_static_schedule/base.html" %}'
+        '{% extends "pretalx_static_schedule/layouts/base.html" %}'
         "{% block title %}Custom {{ block.super }}{% endblock %}"
         "{% block header %}{{ block.super }}<p>Header addition</p>{% endblock %}"
         "{% block navigation %}{{ block.super }}<p>Navigation addition</p>{% endblock %}"
@@ -193,15 +194,15 @@ def test_shared_shell_blocks_can_extend_the_defaults(
 def test_intentionally_external_links_keep_their_original_destinations(
     published_talk_slot, event, template_directory, external_first
 ):
-    override = template_directory / "pretalx_static_schedule/schedule.html"
-    override.parent.mkdir()
+    override = template_directory / "pretalx_static_schedule/sessions/list.html"
+    override.parent.mkdir(parents=True)
     attributes = (
         'rel="noopener external" href="{{ event.urls.schedule.full }}"'
         if external_first
         else 'href="{{ event.urls.schedule.full }}" rel="external noopener"'
     )
     override.write_text(
-        '{% extends "pretalx_static_schedule/schedule.html" %}'
+        '{% extends "pretalx_static_schedule/sessions/list.html" %}'
         "{% block content %}{{ block.super }}<a "
         + attributes
         + ">External schedule</a>"
@@ -220,10 +221,10 @@ def test_intentionally_external_links_keep_their_original_destinations(
 @pytest.mark.parametrize(
     ("name", "output"),
     (
-        ("schedule.html", "index.html"),
-        ("session.html", "sessions/TOOLS01.html"),
-        ("speaker.html", "speakers/ADA0001.html"),
-        ("speaker_overview.html", "speakers/index.html"),
+        ("sessions/list.html", "index.html"),
+        ("sessions/detail.html", "sessions/TOOLS01.html"),
+        ("speakers/detail.html", "speakers/ADA0001.html"),
+        ("speakers/list.html", "speakers/index.html"),
     ),
 )
 def test_override_extends_default_page(
@@ -231,7 +232,7 @@ def test_override_extends_default_page(
 ):
     template_name = f"pretalx_static_schedule/{name}"
     override = template_directory / template_name
-    override.parent.mkdir()
+    override.parent.mkdir(parents=True)
     override.write_text(
         '{% extends "' + template_name + '" %}'
         "{% block content %}{{ block.super }}<p>Custom note {{ event.name }}</p>{% endblock %}",
@@ -243,7 +244,7 @@ def test_override_extends_default_page(
     assert Path(get_template(template_name).origin.name) == override
     html = files[output].decode("utf-8")
     assertInHTML(f"<p>Custom note {event.name}</p>", html)
-    if name == "speaker_overview.html":
+    if name == "speakers/list.html":
         assertInHTML('<a href="ADA0001.html">Ada Example</a>', html)
     else:
         assert "Building &lt;tools&gt;" in html
@@ -254,8 +255,8 @@ def test_override_extends_default_page(
 
 
 def test_answers_template_override(published_talk_slot, event, template_directory):
-    override = template_directory / "pretalx_static_schedule/answers.html"
-    override.parent.mkdir()
+    override = template_directory / "pretalx_static_schedule/components/answers.html"
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<aside class="custom-answers">{% for answer in answers %}'
         "<p>{{ answer.question.question }}: {{ answer.answer }}</p>"
@@ -281,7 +282,9 @@ def test_answers_template_override(published_talk_slot, event, template_director
         files = StaticScheduleExporter(event).get_files()
 
     assert (
-        Path(get_template("pretalx_static_schedule/answers.html").origin.name)
+        Path(
+            get_template("pretalx_static_schedule/components/answers.html").origin.name
+        )
         == override
     )
     html = files["sessions/TOOLS01.html"].decode("utf-8")
@@ -300,9 +303,9 @@ def test_answers_template_override(published_talk_slot, event, template_director
 def test_speaker_information_template_override(
     published_speaker, event, template_directory, page
 ):
-    template_name = "pretalx_static_schedule/speaker_info.html"
+    template_name = "pretalx_static_schedule/speakers/info.html"
     override = template_directory / template_name
-    override.parent.mkdir()
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<aside class="custom-speaker"><p>Custom {{ speaker.profile.get_display_name }}</p></aside>',
         encoding="utf-8",
@@ -322,9 +325,9 @@ def test_speaker_information_template_override(
 def test_speaker_summary_template_override(
     published_speaker, event, template_directory, page
 ):
-    template_name = "pretalx_static_schedule/speaker_summary.html"
+    template_name = "pretalx_static_schedule/macros/speaker_card.html"
     override = template_directory / template_name
-    override.parent.mkdir()
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<section class="custom-summary"><h2>{{ speaker.profile.get_display_name }}</h2>'
         "<p>Talk count: {{ speaker.submission_count }}</p></section>"
@@ -348,9 +351,9 @@ def test_speaker_summary_template_override(
 def test_session_summary_template_override(
     published_speaker, event, template_directory, page, prefix
 ):
-    template_name = "pretalx_static_schedule/session_summary.html"
+    template_name = "pretalx_static_schedule/sessions/summary.html"
     override = template_directory / template_name
-    override.parent.mkdir()
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<article class="custom-session"><a href="{{ page.asset_prefix }}{{ session.filename }}">'
         "{{ session.title }}</a></article>",
@@ -382,9 +385,9 @@ def test_recording_template_override(
         return Provider(sender)
 
     register_signal_handler(register_recording_provider, handler)
-    template_name = "pretalx_static_schedule/recording.html"
+    template_name = "pretalx_static_schedule/sessions/recording.html"
     override = template_directory / template_name
-    override.parent.mkdir()
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<aside class="custom-recording"><h2>{{ submission.title }}</h2>'
         '{% for link in recording.links %}<a href="{{ link.url }}">'
@@ -410,10 +413,10 @@ def test_custom_session_template_can_render_plugin_information(
         return "<p>Useful plugin information.</p><script>loadWidget()</script>"
 
     register_signal_handler(html_above_session_pages, handler)
-    override = template_directory / "pretalx_static_schedule/session.html"
-    override.parent.mkdir()
+    override = template_directory / "pretalx_static_schedule/sessions/detail.html"
+    override.parent.mkdir(parents=True)
     override.write_text(
-        '{% extends "pretalx_static_schedule/base.html" %}{% load static_schedule %}'
+        '{% extends "pretalx_static_schedule/layouts/base.html" %}{% load static_schedule %}'
         "{% block content %}<h1>Custom {{ submission.title }}</h1>"
         '<aside>{% session_content "pretalx.agenda.signals.html_above_session_pages" %}'
         "</aside>{% endblock %}",
@@ -433,9 +436,9 @@ def test_custom_session_template_can_render_plugin_information(
     "page", ("index.html", "sessions/TOOLS01.html", "speakers/ADA0001.html")
 )
 def test_tags_template_override(published_talk_slot, event, template_directory, page):
-    template_name = "pretalx_static_schedule/tags.html"
+    template_name = "pretalx_static_schedule/sessions/tags.html"
     override = template_directory / template_name
-    override.parent.mkdir()
+    override.parent.mkdir(parents=True)
     override.write_text(
         '{% load static_schedule %}<aside class="custom-tags">'
         "{% for tag in submission|public_tags %}<p>{{ tag.tag }}</p>{% endfor %}</aside>",

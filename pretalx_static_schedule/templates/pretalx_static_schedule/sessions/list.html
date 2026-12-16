@@ -1,4 +1,4 @@
-{% extends "pretalx_static_schedule/base.html" %}
+{% extends "pretalx_static_schedule/layouts/base.html" %}
 {% block content %}
     <h1 class="sr-only">{{ page.title }}</h1>
     <div class="{% if page.kind == 'calendar' %}flex relative flex-col flex-grow gap-2 min-w-min lg:grid lg:gap-x-3 fahrplan-grid{% else %}flex relative flex-col flex-grow gap-2 min-w-min{% endif %}">
@@ -21,6 +21,6 @@
                     {{ room.name }}
                 </div>{% endfor %}
         {% endif %}
-        {% include "pretalx_static_schedule/session_groups.html" %}
+        {% include "pretalx_static_schedule/sessions/groups.html" %}
     </div>
 {% endblock %}

@@ -114,8 +114,8 @@ def test_shared_navigation_template_can_be_overridden(
     templates = deepcopy(settings.TEMPLATES)
     templates[0]["DIRS"].insert(0, tmp_path)
     settings.TEMPLATES = templates
-    override = tmp_path / "pretalx_static_schedule/navigation.html"
-    override.parent.mkdir()
+    override = tmp_path / "pretalx_static_schedule/components/navigation.html"
+    override.parent.mkdir(parents=True)
     override.write_text(
         '<nav class="custom-navigation">{% for group in page.navigation %}'
         '{% if group.kind == "days" %}{% for day in group.items %}'

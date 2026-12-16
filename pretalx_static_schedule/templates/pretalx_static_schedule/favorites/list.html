@@ -1,4 +1,4 @@
-{% extends "pretalx_static_schedule/base.html" %}
+{% extends "pretalx_static_schedule/layouts/base.html" %}
 {% block content %}
     <h1 class="text-3xl font-bold text-heading mb-6">
         <i class="mr-2 bi bi-bookmark-fill" aria-hidden="true"></i>My Schedule
@@ -22,7 +22,7 @@
             </h2>
             <div class="flex flex-col gap-2">
                 {% for session in group.items %}
-                    {% if session.code %}{% include "pretalx_static_schedule/session_summary.html" with heading_level=3 %}{% endif %}
+                    {% if session.code %}{% include "pretalx_static_schedule/sessions/summary.html" with heading_level=3 %}{% endif %}
                 {% endfor %}
             </div>
         </section>

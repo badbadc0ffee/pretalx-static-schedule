@@ -1,0 +1,5 @@
+{% if session.code %}
+    {% include "pretalx_static_schedule/macros/session_card.html" with occurrence=session.occurrences.0 %}
+{% else %}
+    {% include "pretalx_static_schedule/macros/break_card.html" with occurrence=session %}
+{% endif %}

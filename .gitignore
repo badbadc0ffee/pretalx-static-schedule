@@ -78,6 +78,7 @@ atlassian-ide-plugin.xml
 
 # generic local files
 local/
+pretalx_static_schedule/static/pretalx_static_schedule/vendor-LICENSE.txt
 *.xml
 pretalx.cfg
 locale/

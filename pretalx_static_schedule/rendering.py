@@ -445,7 +445,7 @@ class ScheduleRenderData:
         for group, day in zip(page["groups"], self.days, strict=True):
             group["grid_row"] = day["grid_row"]
         return page | {
-            "template": "schedule.html",
+            "template": "sessions/list.html",
             "time_steps": time_steps,
             "rooms": rooms,
             "grid_css": grid_css,
@@ -454,14 +454,14 @@ class ScheduleRenderData:
     def pages(self):
         yield self.calendar()
         yield self.overview("sessions", "events.html", "Schedule List", self.days) | {
-            "template": "schedule.html"
+            "template": "sessions/list.html"
         }
         yield self.overview("favorites", "favorites.html", "My Schedule", self.days) | {
-            "template": "favorites.html"
+            "template": "favorites/list.html"
         }
         for day in self.days:
             yield self.overview("day", day["filename"], day["date"], [day]) | {
-                "template": "schedule.html",
+                "template": "sessions/list.html",
                 "overview_day": day,
                 "attributes": {"data-page": "day"} | day["attributes"],
             }
@@ -472,7 +472,7 @@ class ScheduleRenderData:
                 self.track_names[track.pk],
                 self.filtered_days("track_id", track.pk),
             ) | {
-                "template": "track.html",
+                "template": "tracks/detail.html",
                 "track": track,
                 "attributes": {"data-page": "track", "data-track": str(track.pk)},
             }
@@ -483,14 +483,14 @@ class ScheduleRenderData:
                 self.room_names[room.pk],
                 self.filtered_days("room_id", room.pk),
             ) | {
-                "template": "room.html",
+                "template": "rooms/detail.html",
                 "room": room,
                 "attributes": {"data-page": "room", "data-room": str(room.pk)},
             }
         for code, session in self.sessions.items():
             item = self.session_view(code, view="detail")
             yield self.page("session", session["filename"], session["title"]) | {
-                "template": "session.html",
+                "template": "sessions/detail.html",
                 "item": item,
                 "session": item,
                 "submission": session["submission"],
@@ -501,12 +501,12 @@ class ScheduleRenderData:
         for code, speaker in self.speakers.items():
             item = self.speaker_view(code, view="detail")
             yield self.page("speaker", speaker["filename"], speaker["name"]) | {
-                "template": "speaker.html",
+                "template": "speakers/detail.html",
                 "item": item,
                 "speaker": item,
             }
         yield self.page("speakers", "speakers/index.html", "All speakers") | {
-            "template": "speaker_overview.html",
+            "template": "speakers/list.html",
             "items": [
                 self.speaker_view(speaker["code"]) for speaker in self.sorted_speakers
             ],

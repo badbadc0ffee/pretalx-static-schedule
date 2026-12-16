@@ -1,4 +1,5 @@
 recursive-include pretalx_static_schedule/static *
+exclude pretalx_static_schedule/static/pretalx_static_schedule/vendor-LICENSE.txt
 recursive-include pretalx_static_schedule/templates *
 exclude pretalx_static_schedule/locale/django.pot
 recursive-include pretalx_static_schedule/locale *

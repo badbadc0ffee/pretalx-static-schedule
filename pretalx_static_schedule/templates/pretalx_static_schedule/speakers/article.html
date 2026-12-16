@@ -5,12 +5,12 @@
                 class="mb-4 text-3xl font-bold tracking-tight md:text-4xl text-heading"
             >{{ speaker.name }}</h{{ heading_level }}>
         </div>
-        {% include "pretalx_static_schedule/speaker_info.html" %}
+        {% include "pretalx_static_schedule/speakers/info.html" %}
         {% if speaker.presentations %}
             <h{{ heading_level|add:'1' }} class="col-span-full mt-8 mb-3 text-xl font-semibold text-heading"
             >Events with this speaker</h{{ heading_level|add:'1' }}>
             <div class="flex flex-col col-span-full gap-2" data-rel="sessions" aria-label="Presentations">
-                {% for session in speaker.presentations %}{% include "pretalx_static_schedule/session_summary.html" with heading_level=heading_level|add:'2' %}{% endfor %}
+                {% for session in speaker.presentations %}{% include "pretalx_static_schedule/sessions/summary.html" with heading_level=heading_level|add:'2' %}{% endfor %}
             </div>
         {% endif %}
     </div>

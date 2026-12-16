@@ -6,7 +6,7 @@
     {% if page.kind == 'favorites' %}hidden{% endif %}
 >
     <div class="relative grid h-full overflow-hidden z-30 border transition-shadow hover:shadow-md grid-cols-[4.25rem_1fr] border-default bg-neutral-primary-soft rounded-sm shadow-xs event text-inherit track-hover {{ session.track_class }}">
-        {% include "pretalx_static_schedule/favorite_button.html" %}
+        {% include "pretalx_static_schedule/components/favorite_button.html" %}
         <a class="contents hover:no-underline text-inherit" href="{{ session.url }}">
             <div class="flex flex-col gap-0.5 py-2.5 px-2 text-sm tabular-nums leading-tight track-bg">
                 {% if page.kind == 'speaker' %}<div>Day {{ occurrence.day_index }}</div>{% endif %}

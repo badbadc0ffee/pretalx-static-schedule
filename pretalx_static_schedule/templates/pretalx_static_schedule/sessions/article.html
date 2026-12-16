@@ -16,7 +16,7 @@
                     class="text-3xl font-bold tracking-tight md:text-4xl text-heading text-balance"
                     {% if session.language %}lang="{{ session.language }}"{% endif %}
                 >{{ session.title }}</h{{ heading_level }}>
-                {% include "pretalx_static_schedule/favorite_button.html" %}
+                {% include "pretalx_static_schedule/components/favorite_button.html" %}
             </div>
             <ol data-rel="occurrences" aria-label="Scheduled occurrences">
                 {% for occurrence in session.occurrences %}
@@ -25,18 +25,18 @@
                             {% if name != "data-kind" %} {{ name }}="{{ value }}"{% endif %}
                         {% endfor %}
                     >
-                        {% include "pretalx_static_schedule/occurrence.html" %}
+                        {% include "pretalx_static_schedule/sessions/occurrence.html" %}
                     </li>
                 {% endfor %}
             </ol>
         </header>
         {% session_content "pretalx.agenda.signals.html_above_session_pages" %}
-        <div class="mt-4" data-field="content">{% include "pretalx_static_schedule/session_body.html" %}</div>
-        {% include "pretalx_static_schedule/tags.html" with tags=session.tags %}
+        <div class="mt-4" data-field="content">{% include "pretalx_static_schedule/sessions/body.html" %}</div>
+        {% include "pretalx_static_schedule/sessions/tags.html" with tags=session.tags %}
         {% if session.recording_forbidden %}<p class="mt-4 text-body" data-state="recording-forbidden">
                 <i class="bi bi-camera-video-off" aria-hidden="true"></i> This session will not be recorded.
             </p>{% endif %}
-        {% include "pretalx_static_schedule/answers.html" with answers=session.answers %}
+        {% include "pretalx_static_schedule/components/answers.html" with answers=session.answers %}
         {% if session.files %}
             <h{{ heading_level|add:'1' }} class="clear-both mt-8 mb-3 text-xl font-semibold text-heading"
             >Files</h{{ heading_level|add:'1' }}>
@@ -56,13 +56,13 @@
                 {% endfor %}
             </ul>
         {% endif %}
-        {% include "pretalx_static_schedule/recording.html" with recording=session.recording %}
+        {% include "pretalx_static_schedule/sessions/recording.html" with recording=session.recording %}
         {% session_content "pretalx.agenda.signals.html_below_session_pages" %}
         {% if session.speakers %}
             <h{{ heading_level|add:'1' }} class="clear-both mt-8 mb-3 text-xl font-semibold text-heading"
             >Speakers of this event</h{{ heading_level|add:'1' }}>
             <div class="flex flex-col gap-2" data-rel="speakers" aria-label="Speakers">
-                {% for speaker in session.speakers %}{% include "pretalx_static_schedule/speaker_summary.html" with heading_level=heading_level|add:'2' %}{% endfor %}
+                {% for speaker in session.speakers %}{% include "pretalx_static_schedule/macros/speaker_card.html" with heading_level=heading_level|add:'2' %}{% endfor %}
             </div>
         {% endif %}
     </article>

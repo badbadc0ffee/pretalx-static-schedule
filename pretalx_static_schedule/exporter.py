@@ -71,7 +71,7 @@ class StaticScheduleExporter(BaseExporter):
                 finders.find("pretalx_static_schedule/schedule.css")
             ).read_bytes(),
             "assets/variables.css": render_to_string(
-                "pretalx_static_schedule/event_variables.css",
+                "pretalx_static_schedule/layouts/variables.css",
                 {
                     "event": self.event,
                     "tracks": data.tracks,
@@ -90,7 +90,6 @@ class StaticScheduleExporter(BaseExporter):
             "fonts/bootstrap-icons.woff2",
             "no-avatar.png",
             "favicon.png",
-            "vendor-LICENSE.txt",
         ):
             files[f"assets/{name}"] = Path(
                 finders.find(f"pretalx_static_schedule/{name}")

@@ -293,10 +293,10 @@ def test_room_template_can_extend_the_default(
     templates = deepcopy(settings.TEMPLATES)
     templates[0]["DIRS"].insert(0, tmp_path)
     settings.TEMPLATES = templates
-    override = tmp_path / "pretalx_static_schedule/room.html"
-    override.parent.mkdir()
+    override = tmp_path / "pretalx_static_schedule/rooms/detail.html"
+    override.parent.mkdir(parents=True)
     override.write_text(
-        '{% extends "pretalx_static_schedule/room.html" %}'
+        '{% extends "pretalx_static_schedule/rooms/detail.html" %}'
         "{% block content %}{{ block.super }}<p>Custom room note</p>{% endblock %}"
     )
     with scope(event=event):

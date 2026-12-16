@@ -1,0 +1,4 @@
+{% extends "pretalx_static_schedule/layouts/base.html" %}
+{% block content %}
+    {% include "pretalx_static_schedule/sessions/article.html" with session=page.item heading_level=1 %}
+{% endblock %}

@@ -117,11 +117,11 @@ def test_online_speaker_overview_links_are_rewritten(
     templates = deepcopy(settings.TEMPLATES)
     templates[0]["DIRS"].insert(0, tmp_path)
     settings.TEMPLATES = templates
-    override = tmp_path / "pretalx_static_schedule/speaker_overview.html"
-    override.parent.mkdir()
+    override = tmp_path / "pretalx_static_schedule/speakers/list.html"
+    override.parent.mkdir(parents=True)
     url_variable = "event.urls.speakers.full" if absolute else "event.urls.speakers"
     override.write_text(
-        '{% extends "pretalx_static_schedule/speaker_overview.html" %}'
+        '{% extends "pretalx_static_schedule/speakers/list.html" %}'
         '{% block content %}{{ block.super }}<a class="original-overview" href="{{ '
         + url_variable
         + ' }}">Original overview</a>{% endblock %}'

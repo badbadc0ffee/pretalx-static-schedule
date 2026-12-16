@@ -15,6 +15,6 @@
         </h2>
     </div>
     {% for session in group.items %}
-        {% include "pretalx_static_schedule/session_summary.html" with heading_level=3 %}
+        {% include "pretalx_static_schedule/sessions/summary.html" with heading_level=3 %}
     {% empty %}<p data-state="no-sessions">No sessions.</p>{% endfor %}
 {% empty %}<p data-state="no-sessions">No sessions.</p>{% endfor %}

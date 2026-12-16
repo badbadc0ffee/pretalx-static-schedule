@@ -179,10 +179,10 @@ def test_schedule_template_override_is_used_for_daily_overviews(
     templates = deepcopy(settings.TEMPLATES)
     templates[0]["DIRS"].insert(0, tmp_path)
     settings.TEMPLATES = templates
-    override = tmp_path / "pretalx_static_schedule/schedule.html"
-    override.parent.mkdir()
+    override = tmp_path / "pretalx_static_schedule/sessions/list.html"
+    override.parent.mkdir(parents=True)
     override.write_text(
-        '{% extends "pretalx_static_schedule/schedule.html" %}'
+        '{% extends "pretalx_static_schedule/sessions/list.html" %}'
         "{% block content %}{{ block.super }}<p>Custom daily schedule</p>{% endblock %}"
     )
     with scope(event=event):
