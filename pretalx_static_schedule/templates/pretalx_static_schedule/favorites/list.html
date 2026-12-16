@@ -1,19 +1,41 @@
 {% extends "pretalx_static_schedule/layouts/base.html" %}
 {% block content %}
-    <div class="flex flex-wrap gap-3 justify-between items-center mb-6">
+    <div class="flex flex-col gap-4 justify-between items-start mb-6 sm:flex-row sm:items-center">
         <h1 class="text-3xl font-bold text-heading">
             <i class="mr-2 bi bi-bookmark-fill" aria-hidden="true"></i>My Schedule
         </h1>
+        <button
+            class="flex gap-2 items-center py-2 px-4 text-sm font-medium text-red-600 bg-red-100 rounded-lg transition-colors cursor-pointer dark:text-rose-300 hover:bg-red-200 noscript:hidden print:hidden dark:bg-rose-950/60 dark:hover:bg-rose-900/60"
+            data-confirm-message="Are you sure you want to remove all saved events?"
+            data-remove-all-favorites
+            title="Remove all saved events"
+            type="button"
+            hidden
+        >
+            <i class="bi bi-trash" aria-hidden="true"></i>Remove all saved events
+        </button>
+    </div>
+    <p class="mb-6 text-sm text-body">
+        Your schedule is stored locally in this browser. You do not need an account. Saving an event is not a rating or
+        feedback.
+    </p>
+    <noscript><p>Enable JavaScript to save and view your events.</p></noscript>
+    <section class="flex flex-col gap-3 justify-between items-start p-4 mb-6 rounded-lg border sm:flex-row sm:items-center noscript:hidden print:hidden bg-neutral-secondary-soft border-default">
+        <div class="min-w-0">
+            <h2 class="text-base font-semibold text-heading">Hub Profile</h2>
+            <p class="mt-1 text-sm text-body">
+                Explicitly import this browser's selection into your Hub profile once. Existing favorites are kept.
+                There is no ongoing sync.
+            </p>
+        </div>
         <a
-            class="inline-flex gap-2 items-center py-2 px-4 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer shrink-0 bg-brand hover:bg-brand-strong hover:no-underline print:hidden"
+            class="inline-flex gap-2 items-center py-2 px-4 text-sm font-medium text-white rounded-lg transition-colors cursor-pointer shrink-0 bg-brand hover:bg-brand-strong hover:no-underline"
             href="https://events.ccc.de/congress/2026/hub/favorites/import/fahrplan/"
             rel="external"
             data-import-profile-favorites
             hidden
         ><i class="bi bi-person-check" aria-hidden="true"></i>Copy to Hub profile</a>
-    </div>
-    <p class="mb-6 text-sm text-body">Your schedule is stored locally in this browser.</p>
-    <noscript><p>Enable JavaScript to save and view your events.</p></noscript>
+    </section>
     <div class="py-12 text-center" data-favorites-empty hidden>
         <i class="block mb-4 text-6xl text-body-subtle bi bi-bookmark" aria-hidden="true"></i>
         <h2 class="mb-2 text-xl font-semibold text-body">No saved events yet</h2>

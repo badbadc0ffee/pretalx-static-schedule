@@ -9,6 +9,30 @@ from pretalx_static_schedule.exporter import StaticScheduleExporter
 pytestmark = pytest.mark.django_db
 
 
+@pytest.fixture
+def favorites_page(event, published_schedule):
+    with scope(event=event):
+        files = StaticScheduleExporter(event).get_files()
+    return BeautifulSoup(files["favorites/index.html"], "html.parser").main
+
+
+def test_favorites_explains_local_storage(favorites_page):
+    assert favorites_page.h1.get_text(strip=True) == "My Schedule"
+    description = favorites_page.h1.find_next("p")
+    assert " ".join(description.get_text().split()) == (
+        "Your schedule is stored locally in this browser. "
+        "You do not need an account. Saving an event is not a rating or feedback."
+    )
+    assert description.find_next("h2").get_text(strip=True) == "Hub Profile"
+
+
+def test_favorites_has_remove_all_button(favorites_page):
+    button = favorites_page.select_one("button[data-remove-all-favorites]")
+    assert button is not None
+    assert button.get_text(strip=True) == "Remove all saved events"
+    assert button["type"] == "button"
+
+
 def test_export_matches_pretalx_public_routes(
     image_uploads, published_talk_slot, event
 ):

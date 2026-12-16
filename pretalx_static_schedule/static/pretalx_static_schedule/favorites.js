@@ -22,6 +22,7 @@
   const navigation = document.querySelectorAll("[data-favorites-nav]");
   const counts = document.querySelectorAll("[data-favorite-count]");
   const hubLink = document.querySelector("a[data-import-profile-favorites]");
+  const removeAll = document.querySelector("button[data-remove-all-favorites]");
 
   function render(favorites) {
     for (const button of buttons) {
@@ -48,6 +49,7 @@
       hasSavedEvents ||= !day.hidden;
     }
     if (empty) empty.hidden = hasSavedEvents;
+    if (removeAll) removeAll.hidden = favorites.size === 0;
     if (hubLink) {
       const url = new URL(hubLink.href);
       const selection = new URLSearchParams({
@@ -76,16 +78,17 @@
     return new Set(codes.filter((code) => typeof code === "string" && code.length > 0));
   }
 
-  function update(code) {
+  function update({ code, clear = false } = {}) {
     try {
       const favorites = loadFavorites();
       const legacyKeys = Object.keys(localStorage).filter((name) => name.startsWith(legacyPrefix));
       for (const legacyKey of legacyKeys) favorites.add(legacyKey.slice(legacyPrefix.length));
-      if (code) {
+      if (clear) favorites.clear();
+      else if (code) {
         if (favorites.has(code)) favorites.delete(code);
         else favorites.add(code);
       }
-      if (code || legacyKeys.length) {
+      if (clear || code || legacyKeys.length) {
         localStorage.setItem(key, JSON.stringify([...favorites]));
         for (const legacyKey of legacyKeys) localStorage.removeItem(legacyKey);
       }
@@ -104,7 +107,10 @@
   });
   document.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-favorite-btn]");
-    if (button) update(button.dataset.favoriteBtn);
+    if (button) update({ code: button.dataset.favoriteBtn });
+  });
+  removeAll?.addEventListener("click", () => {
+    if (window.confirm(removeAll.dataset.confirmMessage)) update({ clear: true });
   });
   update();
 })();
